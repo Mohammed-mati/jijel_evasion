@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import 'beach_details_page.dart';
 
 class BeachesPage extends StatelessWidget {
   const BeachesPage({super.key});
@@ -10,6 +11,8 @@ class BeachesPage extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: AppTheme.background,
         foregroundColor: AppTheme.primary,
+        automaticallyImplyLeading: false,
+
         title: const Row(
           children: [
             CircleAvatar(
@@ -19,7 +22,9 @@ class BeachesPage extends StatelessWidget {
                 color: Colors.white,
               ),
             ),
+
             SizedBox(width: 10),
+
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -31,6 +36,7 @@ class BeachesPage extends StatelessWidget {
                     color: AppTheme.primary,
                   ),
                 ),
+
                 Text(
                   'Découvrez les plages de Jijel',
                   style: TextStyle(
@@ -42,6 +48,28 @@ class BeachesPage extends StatelessWidget {
             ),
           ],
         ),
+
+        actions: [
+          IconButton(
+            onPressed: () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Profil : bientôt disponible'),
+                ),
+              );
+            },
+
+            icon: const CircleAvatar(
+              backgroundColor: AppTheme.lightTurquoise,
+              child: Icon(
+                Icons.person_outline,
+                color: AppTheme.secondary,
+              ),
+            ),
+          ),
+
+          const SizedBox(width: 10),
+        ],
       ),
 
       body: Center(
@@ -78,6 +106,11 @@ class BeachesPage extends StatelessWidget {
                   'Plage Rouge',
                   'Une envie d’évasion',
                   'assets/images/plage_rouge.jpg',
+                  'Découvrez la Plage Rouge et profitez '
+                      'du paysage méditerranéen de Jijel. '
+                      'Une destination pour se détendre, '
+                      'admirer la mer et passer un moment '
+                      'agréable au bord de l’eau.',
                 ),
 
                 const SizedBox(height: 16),
@@ -87,6 +120,11 @@ class BeachesPage extends StatelessWidget {
                   'Kotama',
                   'Une pause au bord de l’eau',
                   'assets/images/kotama.jpg',
+                  'La plage Kotama vous invite à profiter '
+                      'du littoral de Jijel. Découvrez une '
+                      'ambiance méditerranéenne et partagez '
+                      'des moments agréables en famille '
+                      'ou entre amis.',
                 ),
 
                 const SizedBox(height: 16),
@@ -96,7 +134,13 @@ class BeachesPage extends StatelessWidget {
                   'Les Aftis',
                   'Entre mer et nature',
                   'assets/images/aftis.jpg',
+                  'Envie d’une parenthèse au bord de la mer ? '
+                      'Les Aftis invitent à profiter du littoral '
+                      'de Jijel, entre détente sur le sable '
+                      'et promenade face à l’eau.',
                 ),
+
+                const SizedBox(height: 20),
               ],
             ),
           ),
@@ -126,10 +170,12 @@ class BeachesPage extends StatelessWidget {
             icon: Icon(Icons.home_outlined),
             label: 'Accueil',
           ),
+
           BottomNavigationBarItem(
             icon: Icon(Icons.explore_outlined),
             label: 'Plages',
           ),
+
           BottomNavigationBarItem(
             icon: Icon(Icons.favorite_border),
             label: 'Favoris',
@@ -144,6 +190,7 @@ class BeachesPage extends StatelessWidget {
     String name,
     String description,
     String image,
+    String details,
   ) {
     return Container(
       decoration: BoxDecoration(
@@ -164,6 +211,7 @@ class BeachesPage extends StatelessWidget {
             borderRadius: const BorderRadius.vertical(
               top: Radius.circular(20),
             ),
+
             child: Stack(
               children: [
                 Image.asset(
@@ -181,10 +229,12 @@ class BeachesPage extends StatelessWidget {
                       horizontal: 10,
                       vertical: 5,
                     ),
+
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(20),
                     ),
+
                     child: const Text(
                       'Visuel d’ambiance',
                       style: TextStyle(
@@ -200,6 +250,7 @@ class BeachesPage extends StatelessWidget {
 
           Padding(
             padding: const EdgeInsets.all(16),
+
             child: Row(
               children: [
                 Expanded(
@@ -233,13 +284,20 @@ class BeachesPage extends StatelessWidget {
                     backgroundColor: AppTheme.lightTurquoise,
                     foregroundColor: AppTheme.secondary,
                   ),
+
                   onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('Découvrir $name'),
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => BeachDetailsPage(
+                          name: name,
+                          image: image,
+                          description: details,
+                        ),
                       ),
                     );
                   },
+
                   icon: const Icon(Icons.arrow_outward),
                 ),
               ],
