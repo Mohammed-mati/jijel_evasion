@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import 'register_page.dart';
 
 class LoginPage extends StatelessWidget {
   const LoginPage({super.key});
@@ -98,11 +99,14 @@ class LoginPage extends StatelessWidget {
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
-                            Text(
-                              'Mot de passe oublié ?',
-                              style: TextStyle(
-                                color: AppTheme.secondary,
-                                fontSize: 12,
+                            Flexible(
+                              child: Text(
+                                'Mot de passe oublié ?',
+                                textAlign: TextAlign.end,
+                                style: TextStyle(
+                                  color: AppTheme.secondary,
+                                  fontSize: 12,
+                                ),
                               ),
                             ),
                           ],
@@ -155,25 +159,36 @@ class LoginPage extends StatelessWidget {
                           ),
                         ),
 
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 16),
 
-                        const Center(
-                          child: Text.rich(
-                            TextSpan(
-                              text: "Vous n'avez pas de compte ? ",
-                              style: TextStyle(
-                                color: AppTheme.textSecondary,
-                                fontSize: 12,
-                              ),
-                              children: [
-                                TextSpan(
-                                  text: 'Inscrivez-vous',
-                                  style: TextStyle(
-                                    color: AppTheme.secondary,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                        Center(
+                          child: TextButton(
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      const RegisterPage(),
                                 ),
-                              ],
+                              );
+                            },
+                            child: const Text.rich(
+                              TextSpan(
+                                text: "Vous n'avez pas de compte ? ",
+                                style: TextStyle(
+                                  color: AppTheme.textSecondary,
+                                  fontSize: 12,
+                                ),
+                                children: [
+                                  TextSpan(
+                                    text: 'Inscrivez-vous',
+                                    style: TextStyle(
+                                      color: AppTheme.secondary,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
