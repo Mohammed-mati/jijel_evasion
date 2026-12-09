@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import 'beaches_page.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -19,7 +20,9 @@ class HomePage extends StatelessWidget {
                 color: Colors.white,
               ),
             ),
+
             SizedBox(width: 10),
+
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -31,6 +34,7 @@ class HomePage extends StatelessWidget {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
+
                 Text(
                   'Découvrez les plages de Jijel',
                   style: TextStyle(
@@ -42,6 +46,7 @@ class HomePage extends StatelessWidget {
             ),
           ],
         ),
+
         actions: [
           IconButton(
             onPressed: () {
@@ -118,8 +123,7 @@ class HomePage extends StatelessWidget {
                         left: 24,
                         right: 24,
                         child: Column(
-                          crossAxisAlignment:
-                              CrossAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Row(
                               children: [
@@ -128,7 +132,9 @@ class HomePage extends StatelessWidget {
                                   color: Colors.white,
                                   size: 18,
                                 ),
+
                                 SizedBox(width: 5),
+
                                 Text(
                                   'Le littoral de Jijel',
                                   style: TextStyle(
@@ -178,10 +184,18 @@ class HomePage extends StatelessWidget {
                         borderRadius: BorderRadius.circular(16),
                       ),
                     ),
+
                     onPressed: () {
-                      afficherMessage(context, 'Les plages');
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const BeachesPage(),
+                        ),
+                      );
                     },
+
                     icon: const Icon(Icons.explore_outlined),
+
                     label: const Text(
                       'Explorer les plages',
                       style: TextStyle(
@@ -206,10 +220,13 @@ class HomePage extends StatelessWidget {
                         borderRadius: BorderRadius.circular(16),
                       ),
                     ),
+
                     onPressed: () {
                       afficherMessage(context, 'Mes favoris');
                     },
+
                     icon: const Icon(Icons.favorite_border),
+
                     label: const Text(
                       'Mes favoris',
                       style: TextStyle(
@@ -228,7 +245,9 @@ class HomePage extends StatelessWidget {
                       Icons.waves,
                       color: AppTheme.secondary,
                     ),
+
                     SizedBox(width: 10),
+
                     Expanded(
                       child: Text(
                         'Retrouvez vos coups de cœur, au même endroit.',
@@ -254,7 +273,12 @@ class HomePage extends StatelessWidget {
 
         onTap: (index) {
           if (index == 1) {
-            afficherMessage(context, 'Les plages');
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const BeachesPage(),
+              ),
+            );
           } else if (index == 2) {
             afficherMessage(context, 'Mes favoris');
           }
@@ -265,10 +289,12 @@ class HomePage extends StatelessWidget {
             icon: Icon(Icons.home_outlined),
             label: 'Accueil',
           ),
+
           BottomNavigationBarItem(
             icon: Icon(Icons.explore_outlined),
             label: 'Plages',
           ),
+
           BottomNavigationBarItem(
             icon: Icon(Icons.favorite_border),
             label: 'Favoris',
