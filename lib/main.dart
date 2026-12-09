@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'theme/app_theme.dart';
+import 'screens/login_page.dart';
 
 void main() {
   runApp(const MyApp());
@@ -14,18 +15,7 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Jijel Évasion',
       theme: AppTheme.theme,
-      home: const Scaffold(
-        body: Center(
-          child: Text(
-            'Jijel Évasion',
-            style: TextStyle(
-              fontSize: 30,
-              fontWeight: FontWeight.bold,
-              color: AppTheme.primary,
-            ),
-          ),
-        ),
-      ),
+      home: const LoginPage(),
     );
   }
 }
