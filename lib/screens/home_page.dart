@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import 'beaches_page.dart';
 import 'favorites_page.dart';
+import 'escapades_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -25,95 +26,114 @@ class _HomePageState extends State<HomePage> {
       accueil(),
       const BeachesPage(),
       const FavoritesPage(),
+      const EscapadesPage(),
     ];
 
     return Scaffold(
       backgroundColor: AppTheme.background,
 
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        backgroundColor: AppTheme.background,
+      appBar: selectedIndex == 3
+          ? null
+          : AppBar(
+              automaticallyImplyLeading: false,
+              backgroundColor: AppTheme.background,
 
-        title: const Row(
-          children: [
-            CircleAvatar(
-              backgroundColor: AppTheme.primary,
-              child: Icon(
-                Icons.anchor,
-                color: Colors.white,
+              title: const Row(
+                children: [
+                  CircleAvatar(
+                    backgroundColor: AppTheme.primary,
+                    child: Icon(
+                      Icons.anchor,
+                      color: Colors.white,
+                    ),
+                  ),
+
+                  SizedBox(width: 10),
+
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Jijel Évasion',
+                        style: TextStyle(
+                          color: AppTheme.primary,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+
+                      Text(
+                        'Découvrez les plages de Jijel',
+                        style: TextStyle(
+                          color: AppTheme.textSecondary,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-            ),
 
-            SizedBox(width: 10),
-
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Jijel Évasion',
-                  style: TextStyle(
-                    color: AppTheme.primary,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
+              actions: [
+                IconButton(
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Profil : bientôt disponible',
+                        ),
+                      ),
+                    );
+                  },
+                  icon: const CircleAvatar(
+                    backgroundColor: AppTheme.lightTurquoise,
+                    child: Icon(
+                      Icons.person_outline,
+                      color: AppTheme.secondary,
+                    ),
                   ),
                 ),
 
-                Text(
-                  'Découvrez les plages de Jijel',
-                  style: TextStyle(
-                    color: AppTheme.textSecondary,
-                    fontSize: 11,
-                  ),
-                ),
+                const SizedBox(width: 10),
               ],
             ),
-          ],
-        ),
-
-        actions: [
-          IconButton(
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Profil : bientôt disponible'),
-                ),
-              );
-            },
-            icon: const CircleAvatar(
-              backgroundColor: AppTheme.lightTurquoise,
-              child: Icon(
-                Icons.person_outline,
-                color: AppTheme.secondary,
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-        ],
-      ),
 
       body: pages[selectedIndex],
 
       bottomNavigationBar: BottomNavigationBar(
+        type: BottomNavigationBarType.fixed,
         currentIndex: selectedIndex,
         onTap: changePage,
         backgroundColor: Colors.white,
         selectedItemColor: AppTheme.secondary,
         unselectedItemColor: AppTheme.textSecondary,
+        selectedFontSize: 12,
+        unselectedFontSize: 12,
+        showUnselectedLabels: true,
 
         items: const [
           BottomNavigationBarItem(
             icon: Icon(Icons.home_outlined),
+            activeIcon: Icon(Icons.home),
             label: 'Accueil',
           ),
 
           BottomNavigationBarItem(
             icon: Icon(Icons.explore_outlined),
+            activeIcon: Icon(Icons.explore),
             label: 'Plages',
           ),
 
           BottomNavigationBarItem(
             icon: Icon(Icons.favorite_border),
+            activeIcon: Icon(Icons.favorite),
             label: 'Favoris',
+          ),
+
+          BottomNavigationBarItem(
+            icon: Icon(Icons.calendar_month_outlined),
+            activeIcon: Icon(Icons.calendar_month),
+            label: 'Escapades',
           ),
         ],
       ),
@@ -285,6 +305,39 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
 
+              const SizedBox(height: 12),
+
+              SizedBox(
+                width: double.infinity,
+                height: 55,
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: AppTheme.primary,
+                    side: const BorderSide(
+                      color: AppTheme.primary,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+
+                  onPressed: () => changePage(3),
+
+                  icon: const Icon(
+                    Icons.calendar_month_outlined,
+                  ),
+
+                  label: const Text(
+                    'Mes escapades',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+
               const SizedBox(height: 24),
 
               const Row(
@@ -307,6 +360,8 @@ class _HomePageState extends State<HomePage> {
                   ),
                 ],
               ),
+
+              const SizedBox(height: 15),
             ],
           ),
         ),
