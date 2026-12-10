@@ -1,7 +1,16 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import '../models/beach.dart';
+
+import '../services/favorites_service.dart';
+import '../services/escapade_service.dart';
+import '../services/profile_service.dart';
+
+import '../widgets/custom_bottom_nav.dart';
+
 import 'beaches_page.dart';
+import 'beach_details_page.dart';
 import 'favorites_page.dart';
 import 'escapades_page.dart';
 import 'profile_page.dart';
@@ -16,21 +25,97 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   int selectedIndex = 0;
 
+  bool menuReduit = false;
+
+  String prenom = '';
+
+  int nombreEscapades = 0;
+
+  bool chargement = true;
+  bool erreurDonnees = false;
+
+  final List<String> titres = [
+    'Tableau de bord',
+    'Explorer les plages',
+    'Mes favoris',
+    'Mes escapades',
+  ];
+
+  final List<IconData> icones = [
+    Icons.dashboard_rounded,
+    Icons.explore_rounded,
+    Icons.favorite_rounded,
+    Icons.calendar_month_rounded,
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    chargerDonnees();
+  }
+
+  // CHARGEMENT DES DONNEES
+
+  Future<void> chargerDonnees() async {
+    try {
+      final profil = await ProfileService().getProfile();
+
+      final escapades = await EscapadeService().getEscapades();
+
+      if (!mounted) return;
+
+      setState(() {
+        prenom = profil.prenom;
+        nombreEscapades = escapades.length;
+        chargement = false;
+        erreurDonnees = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+
+      setState(() {
+        chargement = false;
+        erreurDonnees = true;
+      });
+    }
+  }
+
+  // NAVIGATION
+
   void changePage(int index) {
     setState(() {
       selectedIndex = index;
     });
+
+    if (index == 0) {
+      chargerDonnees();
+    }
   }
 
-  void ouvrirProfil() {
-    Navigator.push(
+  Future<void> ouvrirProfil() async {
+    await Navigator.push(
       context,
       MaterialPageRoute(builder: (context) => const ProfilePage()),
     );
+
+    if (!mounted) return;
+
+    await chargerDonnees();
   }
+
+  void ouvrirPlage(Beach beach) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => BeachDetailsPage(beach: beach)),
+    );
+  }
+
+  // STRUCTURE PRINCIPALE
 
   @override
   Widget build(BuildContext context) {
+    final desktop = MediaQuery.sizeOf(context).width >= 1000;
+
     final pages = [
       accueil(),
       const BeachesPage(),
@@ -41,333 +126,1244 @@ class _HomePageState extends State<HomePage> {
     return Scaffold(
       backgroundColor: AppTheme.background,
 
-      appBar: selectedIndex == 3
-          ? null
-          : AppBar(
-              automaticallyImplyLeading: false,
-              backgroundColor: AppTheme.background,
+      body: SafeArea(
+        child: Row(
+          children: [
+            if (desktop) construireSidebar(),
 
-              title: const Row(
+            Expanded(
+              child: Column(
                 children: [
-                  CircleAvatar(
-                    backgroundColor: AppTheme.primary,
-                    child: Icon(Icons.anchor, color: Colors.white),
-                  ),
+                  if (selectedIndex != 3) construireHeader(desktop),
 
-                  SizedBox(width: 10),
+                  Expanded(
+                    child: TweenAnimationBuilder<double>(
+                      key: ValueKey(selectedIndex),
 
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Jijel Évasion',
-                        style: TextStyle(
-                          color: AppTheme.primary,
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                      tween: Tween<double>(begin: 0, end: 1),
 
-                      Text(
-                        'Découvrez les plages de Jijel',
-                        style: TextStyle(
-                          color: AppTheme.textSecondary,
-                          fontSize: 11,
-                        ),
-                      ),
-                    ],
+                      duration: const Duration(milliseconds: 350),
+
+                      builder: (context, value, child) {
+                        return Opacity(
+                          opacity: value,
+
+                          child: Transform.translate(
+                            offset: Offset(0, 10 * (1 - value)),
+                            child: child,
+                          ),
+                        );
+                      },
+
+                      child: pages[selectedIndex],
+                    ),
                   ),
                 ],
               ),
-
-              actions: [
-                IconButton(
-                  tooltip: 'Mon profil',
-                  onPressed: ouvrirProfil,
-                  icon: const CircleAvatar(
-                    backgroundColor: AppTheme.lightTurquoise,
-                    child: Icon(
-                      Icons.person_outline,
-                      color: AppTheme.secondary,
-                    ),
-                  ),
-                ),
-
-                const SizedBox(width: 10),
-              ],
             ),
-
-      body: pages[selectedIndex],
-
-      bottomNavigationBar: BottomNavigationBar(
-        type: BottomNavigationBarType.fixed,
-        currentIndex: selectedIndex,
-        onTap: changePage,
-        backgroundColor: Colors.white,
-        selectedItemColor: AppTheme.secondary,
-        unselectedItemColor: AppTheme.textSecondary,
-        selectedFontSize: 12,
-        unselectedFontSize: 12,
-        showUnselectedLabels: true,
-
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home_outlined),
-            activeIcon: Icon(Icons.home),
-            label: 'Accueil',
-          ),
-
-          BottomNavigationBarItem(
-            icon: Icon(Icons.explore_outlined),
-            activeIcon: Icon(Icons.explore),
-            label: 'Plages',
-          ),
-
-          BottomNavigationBarItem(
-            icon: Icon(Icons.favorite_border),
-            activeIcon: Icon(Icons.favorite),
-            label: 'Favoris',
-          ),
-
-          BottomNavigationBarItem(
-            icon: Icon(Icons.calendar_month_outlined),
-            activeIcon: Icon(Icons.calendar_month),
-            label: 'Escapades',
-          ),
-        ],
+          ],
+        ),
       ),
+
+      bottomNavigationBar: desktop
+          ? null
+          : CustomBottomNav(selectedIndex: selectedIndex, onTap: changePage),
     );
   }
 
-  Widget accueil() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
-      child: Center(
-        child: Container(
-          constraints: const BoxConstraints(maxWidth: 500),
+  // ========================================
+  // MENU LATERAL RESPONSIVE
+  // ========================================
 
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Bienvenue à Jijel ☀',
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.primary,
-                ),
+  Widget construireSidebar() {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 250),
+
+      width: menuReduit ? 88 : 250,
+
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+
+          colors: [Color(0xFF0B1F3A), Color(0xFF081221)],
+        ),
+      ),
+
+      child: Column(
+        children: [
+          const SizedBox(height: 20),
+
+          // BOUTON REDUIRE LE MENU
+          Align(
+            alignment: Alignment.center,
+
+            child: IconButton(
+              tooltip: menuReduit ? 'Agrandir le menu' : 'Réduire le menu',
+
+              onPressed: () {
+                setState(() {
+                  menuReduit = !menuReduit;
+                });
+              },
+
+              icon: Icon(
+                menuReduit ? Icons.menu_open_rounded : Icons.menu_rounded,
+
+                color: Colors.white70,
               ),
+            ),
+          ),
 
-              const SizedBox(height: 8),
+          const SizedBox(height: 10),
 
-              const Text(
-                'Votre prochaine escapade commence ici.',
-                style: TextStyle(color: AppTheme.textSecondary, fontSize: 15),
-              ),
+          // MENU DEFILABLE
+          // CORRECTION DU BOTTOM OVERFLOW
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.only(bottom: 20),
 
-              const SizedBox(height: 20),
+              child: Column(
+                children: [
+                  Container(
+                    width: menuReduit ? 48 : 70,
+                    height: menuReduit ? 48 : 70,
 
-              ClipRRect(
-                borderRadius: BorderRadius.circular(24),
-                child: Stack(
-                  children: [
-                    Image.asset(
-                      'assets/images/jijel.jpg',
-                      width: double.infinity,
-                      height: 350,
-                      fit: BoxFit.cover,
+                    decoration: BoxDecoration(
+                      gradient: AppTheme.turquoiseGradient,
+
+                      borderRadius: BorderRadius.circular(22),
+
+                      boxShadow: AppTheme.turquoiseShadow,
                     ),
 
-                    Container(
-                      height: 350,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Colors.transparent,
-                            Colors.black.withValues(alpha: 0.75),
-                          ],
+                    child: Icon(
+                      Icons.anchor_rounded,
+                      color: Colors.white,
+                      size: menuReduit ? 28 : 38,
+                    ),
+                  ),
+
+                  if (!menuReduit) ...[
+                    const SizedBox(height: 18),
+
+                    const Text(
+                      'JIJEL ÉVASION',
+
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 19,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 1,
+                      ),
+                    ),
+
+                    const SizedBox(height: 8),
+
+                    const Text(
+                      'TRAVEL & DISCOVERY',
+
+                      style: TextStyle(
+                        color: AppTheme.gold,
+                        fontSize: 10,
+                        letterSpacing: 2,
+                      ),
+                    ),
+                  ],
+
+                  const SizedBox(height: 35),
+
+                  if (!menuReduit)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 24),
+
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+
+                        child: Text(
+                          'MENU PRINCIPAL',
+
+                          style: TextStyle(
+                            color: Colors.white38,
+                            fontSize: 10,
+                            letterSpacing: 2,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ),
 
-                    const Positioned(
-                      bottom: 24,
-                      left: 24,
-                      right: 24,
-                      child: Column(
+                  const SizedBox(height: 12),
+
+                  ...List.generate(
+                    titres.length,
+                    (index) => sidebarItem(index),
+                  ),
+
+                  const Padding(
+                    padding: EdgeInsets.all(15),
+
+                    child: Divider(color: Colors.white12),
+                  ),
+
+                  Tooltip(
+                    message: 'Mon profil',
+
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+
+                      child: Material(
+                        color: Colors.transparent,
+
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(16),
+
+                          onTap: ouvrirProfil,
+
+                          child: Padding(
+                            padding: const EdgeInsets.all(15),
+
+                            child: Row(
+                              mainAxisAlignment: menuReduit
+                                  ? MainAxisAlignment.center
+                                  : MainAxisAlignment.start,
+
+                              children: [
+                                const Icon(
+                                  Icons.person_outline_rounded,
+                                  color: Colors.white70,
+                                ),
+
+                                if (!menuReduit) ...[
+                                  const SizedBox(width: 12),
+
+                                  const Expanded(
+                                    child: Text(
+                                      'Mon profil',
+
+                                      style: TextStyle(color: Colors.white70),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  if (!menuReduit)
+                    Container(
+                      margin: const EdgeInsets.all(20),
+                      padding: const EdgeInsets.all(18),
+
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.06),
+
+                        borderRadius: BorderRadius.circular(22),
+                      ),
+
+                      child: const Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
+
                         children: [
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.location_on_outlined,
-                                color: Colors.white,
-                                size: 18,
-                              ),
-
-                              SizedBox(width: 5),
-
-                              Text(
-                                'Le littoral de Jijel',
-                                style: TextStyle(color: Colors.white),
-                              ),
-                            ],
+                          Icon(
+                            Icons.waves_rounded,
+                            color: AppTheme.turquoise,
+                            size: 30,
                           ),
 
-                          SizedBox(height: 10),
+                          SizedBox(height: 12),
 
                           Text(
-                            'Un air de\nMéditerranée.',
+                            'Évadez-vous !',
+
                             style: TextStyle(
                               color: Colors.white,
-                              fontSize: 30,
                               fontWeight: FontWeight.bold,
+                              fontSize: 17,
                             ),
                           ),
 
                           SizedBox(height: 8),
 
                           Text(
-                            'Visuel d’ambiance',
+                            'Découvrez les trésors du littoral algérien.',
+
                             style: TextStyle(
-                              color: Colors.white70,
-                              fontSize: 11,
+                              color: Colors.white54,
+                              fontSize: 12,
+                              height: 1.5,
                             ),
                           ),
                         ],
                       ),
                     ),
+                ],
+              ),
+            ),
+          ),
+
+          // VERSION FIXEE EN BAS
+          Padding(
+            padding: const EdgeInsets.all(12),
+
+            child: Text(
+              menuReduit ? '2.1' : 'VERSION 2.1 • PREMIUM',
+
+              style: const TextStyle(
+                color: Colors.white38,
+                fontSize: 9,
+                letterSpacing: 1,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget sidebarItem(int index) {
+    final actif = selectedIndex == index;
+
+    return Tooltip(
+      message: titres[index],
+
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+
+        child: Material(
+          color: Colors.transparent,
+
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+
+            onTap: () => changePage(index),
+
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 250),
+
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 17),
+
+              decoration: BoxDecoration(
+                gradient: actif ? AppTheme.turquoiseGradient : null,
+
+                borderRadius: BorderRadius.circular(16),
+
+                boxShadow: actif ? AppTheme.turquoiseShadow : [],
+              ),
+
+              child: Row(
+                mainAxisAlignment: menuReduit
+                    ? MainAxisAlignment.center
+                    : MainAxisAlignment.start,
+
+                children: [
+                  Icon(
+                    icones[index],
+
+                    color: actif ? Colors.white : Colors.white60,
+
+                    size: 23,
+                  ),
+
+                  if (!menuReduit) ...[
+                    const SizedBox(width: 12),
+
+                    Expanded(
+                      child: Text(
+                        titres[index],
+
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+
+                        style: TextStyle(
+                          color: actif ? Colors.white : Colors.white60,
+
+                          fontSize: 13,
+
+                          fontWeight: actif ? FontWeight.bold : FontWeight.w500,
+                        ),
+                      ),
+                    ),
                   ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ========================================
+  // HEADER
+  // ========================================
+
+  Widget construireHeader(bool desktop) {
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: desktop ? 28 : 12,
+        vertical: 14,
+      ),
+
+      decoration: const BoxDecoration(
+        color: Colors.white,
+
+        border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0))),
+      ),
+
+      child: Row(
+        children: [
+          if (!desktop) ...[
+            const CircleAvatar(
+              backgroundColor: AppTheme.primary,
+
+              child: Icon(Icons.anchor_rounded, color: Colors.white),
+            ),
+
+            const SizedBox(width: 10),
+          ],
+
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+
+              children: [
+                Text(
+                  desktop ? titres[selectedIndex] : 'Jijel Évasion',
+
+                  style: TextStyle(
+                    color: AppTheme.primary,
+                    fontSize: desktop ? 23 : 18,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
+
+                const SizedBox(height: 4),
+
+                const Text(
+                  'Votre aventure méditerranéenne',
+
+                  style: TextStyle(color: AppTheme.textSecondary, fontSize: 11),
+                ),
+              ],
+            ),
+          ),
+
+          IconButton(
+            tooltip: 'Actualiser les données',
+            onPressed: chargerDonnees,
+
+            icon: const Icon(Icons.refresh_rounded, color: AppTheme.secondary),
+          ),
+
+          if (desktop) ...[
+            const Icon(Icons.location_on_outlined, color: AppTheme.secondary),
+
+            const SizedBox(width: 5),
+
+            const Text(
+              'Jijel, Algérie',
+
+              style: TextStyle(color: AppTheme.textSecondary),
+            ),
+
+            const SizedBox(width: 20),
+          ],
+
+          IconButton(
+            tooltip: 'Mon profil',
+            onPressed: ouvrirProfil,
+
+            icon: CircleAvatar(
+              backgroundColor: AppTheme.lightTurquoise,
+
+              child: prenom.trim().isEmpty
+                  ? const Icon(Icons.person_rounded, color: AppTheme.secondary)
+                  : Text(
+                      prenom.trim()[0].toUpperCase(),
+
+                      style: const TextStyle(
+                        color: AppTheme.secondary,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ========================================
+  // ACCUEIL
+  // ========================================
+
+  Widget accueil() {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(22),
+
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1500),
+
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+
+            children: [
+              Text(
+                prenom.trim().isEmpty
+                    ? 'Bienvenue à Jijel !'
+                    : 'Bonjour $prenom ! 👋',
+
+                style: const TextStyle(
+                  color: AppTheme.primary,
+                  fontSize: 32,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+
+              const SizedBox(height: 8),
+
+              const Text(
+                'Votre prochaine aventure commence ici.',
+
+                style: TextStyle(color: AppTheme.textSecondary, fontSize: 15),
+              ),
+
+              if (erreurDonnees)
+                const Padding(
+                  padding: EdgeInsets.only(top: 12),
+
+                  child: Text(
+                    'Certaines données sont indisponibles. '
+                    'Utilisez le bouton Actualiser.',
+
+                    style: TextStyle(color: AppTheme.danger),
+                  ),
+                ),
+
+              const SizedBox(height: 24),
+
+              construireHero(),
+
+              const SizedBox(height: 25),
+
+              construireStatistiques(),
+
+              const SizedBox(height: 32),
+
+              Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Destinations à découvrir',
+
+                      style: TextStyle(
+                        fontSize: 24,
+                        color: AppTheme.primary,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+
+                  TextButton(
+                    onPressed: () => changePage(1),
+
+                    child: const Text('Voir tout →'),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 8),
+
+              const Text(
+                'Explorez les plus belles plages de Jijel.',
+
+                style: TextStyle(color: AppTheme.textSecondary),
               ),
 
               const SizedBox(height: 20),
 
-              SizedBox(
-                width: double.infinity,
-                height: 55,
-                child: ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.primary,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                  ),
+              construireDestinations(),
 
-                  onPressed: () => changePage(1),
+              const SizedBox(height: 30),
 
-                  icon: const Icon(Icons.explore_outlined),
+              construireInvitation(),
 
-                  label: const Text(
-                    'Explorer les plages',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              const SizedBox(height: 25),
+
+              const Center(
+                child: Text(
+                  'JIJEL ÉVASION • PREMIUM EDITION',
+
+                  textAlign: TextAlign.center,
+
+                  style: TextStyle(
+                    color: AppTheme.textSecondary,
+                    fontSize: 10,
+                    letterSpacing: 2,
                   ),
                 ),
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
-              const SizedBox(height: 12),
+  // ========================================
+  // BANNIERE PANORAMIQUE
+  // ========================================
 
-              SizedBox(
-                width: double.infinity,
-                height: 55,
-                child: ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.lightTurquoise,
-                    foregroundColor: AppTheme.secondary,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+  Widget construireHero() {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final large = constraints.maxWidth >= 700;
+
+        return Container(
+          constraints: BoxConstraints(minHeight: large ? 340 : 380),
+
+          width: double.infinity,
+
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(30),
+            boxShadow: AppTheme.premiumShadow,
+          ),
+
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(30),
+
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: Image.asset(
+                    'assets/images/jijel.jpg',
+                    fit: BoxFit.cover,
+
+                    errorBuilder: (_, _, _) {
+                      return const DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: AppTheme.premiumGradient,
+                        ),
+                      );
+                    },
+                  ),
+                ),
+
+                const Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+
+                        colors: [
+                          Color(0xF20B1F3A),
+                          Color(0x990B1F3A),
+                          Color(0x330B1F3A),
+                        ],
+                      ),
                     ),
                   ),
+                ),
 
-                  onPressed: () => changePage(2),
+                Padding(
+                  padding: EdgeInsets.all(large ? 35 : 22),
 
-                  icon: const Icon(Icons.favorite_border),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
 
-                  label: const Text(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 15,
+                          vertical: 10,
+                        ),
+
+                        decoration: BoxDecoration(
+                          color: AppTheme.gold,
+
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+
+                        child: const Text(
+                          'DESTINATION MÉDITERRANÉE',
+
+                          style: TextStyle(
+                            color: AppTheme.primary,
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 25),
+
+                      Text(
+                        'Découvrez\nJijel autrement.',
+
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: large ? 48 : 34,
+                          fontWeight: FontWeight.w900,
+                          height: 1.1,
+                        ),
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      const Text(
+                        'Entre mer turquoise, montagnes et nature.',
+
+                        style: TextStyle(color: Colors.white70, fontSize: 15),
+                      ),
+
+                      const SizedBox(height: 25),
+
+                      ElevatedButton.icon(
+                        onPressed: () => changePage(1),
+
+                        icon: const Icon(Icons.explore_rounded),
+
+                        label: const Text('Explorer maintenant'),
+
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppTheme.secondary,
+
+                          foregroundColor: Colors.white,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  // ========================================
+  // STATISTIQUES REELLES
+  // ========================================
+
+  Widget construireStatistiques() {
+    return ValueListenableBuilder<List<String>>(
+      valueListenable: FavoritesService.favorites,
+
+      builder: (context, favorites, child) {
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final columns = constraints.maxWidth >= 850
+                ? 4
+                : constraints.maxWidth >= 320
+                ? 2
+                : 1;
+
+            const spacing = 15.0;
+
+            final width =
+                (constraints.maxWidth - spacing * (columns - 1)) / columns;
+
+            return Wrap(
+              spacing: spacing,
+              runSpacing: spacing,
+
+              children: [
+                SizedBox(
+                  width: width,
+
+                  child: carteStatistique(
+                    '${beaches.length}',
+                    'Destinations',
+                    Icons.beach_access_rounded,
+                    AppTheme.secondary,
+                    () => changePage(1),
+                  ),
+                ),
+
+                SizedBox(
+                  width: width,
+
+                  child: carteStatistique(
+                    '${favorites.length}',
                     'Mes favoris',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    Icons.favorite_rounded,
+                    AppTheme.danger,
+                    () => changePage(2),
                   ),
                 ),
-              ),
 
-              const SizedBox(height: 12),
+                SizedBox(
+                  width: width,
 
-              SizedBox(
-                width: double.infinity,
-                height: 55,
-                child: OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: AppTheme.primary,
-                    side: const BorderSide(color: AppTheme.primary),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                  ),
+                  child: carteStatistique(
+                    chargement || erreurDonnees ? '—' : '$nombreEscapades',
 
-                  onPressed: () => changePage(3),
-
-                  icon: const Icon(Icons.calendar_month_outlined),
-
-                  label: const Text(
                     'Mes escapades',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    Icons.calendar_month_rounded,
+                    const Color(0xFF2563EB),
+                    () => changePage(3),
                   ),
                 ),
+
+                SizedBox(
+                  width: width,
+
+                  child: carteStatistique(
+                    'Mon espace',
+                    'Mon profil',
+                    Icons.person_rounded,
+                    const Color(0xFF9333EA),
+                    ouvrirProfil,
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget carteStatistique(
+    String valeur,
+    String titre,
+    IconData icon,
+    Color couleur,
+    VoidCallback action,
+  ) {
+    return HoverCard(
+      onTap: action,
+
+      child: Container(
+        padding: const EdgeInsets.all(18),
+
+        decoration: BoxDecoration(
+          color: Colors.white,
+
+          borderRadius: BorderRadius.circular(24),
+
+          boxShadow: AppTheme.premiumShadow,
+        ),
+
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+
+              decoration: BoxDecoration(
+                color: couleur.withValues(alpha: 0.10),
+
+                borderRadius: BorderRadius.circular(15),
               ),
 
-              const SizedBox(height: 12),
+              child: Icon(icon, color: couleur, size: 25),
+            ),
 
-              SizedBox(
-                width: double.infinity,
-                height: 55,
-                child: OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: AppTheme.secondary,
-                    side: const BorderSide(color: AppTheme.secondary),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+            const SizedBox(height: 16),
+
+            Text(
+              valeur,
+
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+
+              style: const TextStyle(
+                color: AppTheme.primary,
+                fontSize: 23,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+
+            const SizedBox(height: 5),
+
+            Text(
+              titre,
+
+              style: const TextStyle(
+                color: AppTheme.textSecondary,
+                fontSize: 13,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ========================================
+  // DESTINATIONS RESPONSIVE
+  // ========================================
+
+  Widget construireDestinations() {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = constraints.maxWidth >= 950
+            ? 3
+            : constraints.maxWidth >= 600
+            ? 2
+            : 1;
+
+        const spacing = 18.0;
+
+        final width =
+            (constraints.maxWidth - spacing * (columns - 1)) / columns;
+
+        return Wrap(
+          spacing: spacing,
+          runSpacing: spacing,
+
+          children: beaches.map((beach) {
+            return SizedBox(width: width, child: carteDestination(beach));
+          }).toList(),
+        );
+      },
+    );
+  }
+
+  Widget carteDestination(Beach beach) {
+    return HoverCard(
+      onTap: () => ouvrirPlage(beach),
+
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(26),
+          boxShadow: AppTheme.premiumShadow,
+        ),
+
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(26),
+
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+
+            children: [
+              Stack(
+                children: [
+                  Hero(
+                    tag: 'beach-${beach.name}',
+
+                    child: Image.asset(
+                      beach.image,
+                      height: 220,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+
+                      errorBuilder: (_, _, _) {
+                        return Container(
+                          height: 220,
+                          color: AppTheme.primary,
+
+                          child: const Center(
+                            child: Icon(
+                              Icons.beach_access,
+                              color: Colors.white,
+                              size: 50,
+                            ),
+                          ),
+                        );
+                      },
                     ),
                   ),
 
-                  onPressed: ouvrirProfil,
+                  const Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
 
-                  icon: const Icon(Icons.person_outline),
-
-                  label: const Text(
-                    'Mon profil',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                          colors: [Colors.transparent, Color(0xBB000000)],
+                        ),
+                      ),
+                    ),
                   ),
-                ),
-              ),
 
-              const SizedBox(height: 24),
+                  Positioned(
+                    top: 14,
+                    right: 14,
 
-              const Row(
-                children: [
-                  Icon(Icons.waves, color: AppTheme.secondary),
+                    child: ValueListenableBuilder<List<String>>(
+                      valueListenable: FavoritesService.favorites,
 
-                  SizedBox(width: 10),
+                      builder: (context, favorites, child) {
+                        final actif = FavoritesService.isFavorite(beach);
 
-                  Expanded(
+                        return Material(
+                          color: Colors.white,
+                          shape: const CircleBorder(),
+
+                          child: IconButton(
+                            tooltip: actif
+                                ? 'Retirer des favoris'
+                                : 'Ajouter aux favoris',
+
+                            onPressed: () async {
+                              try {
+                                await FavoritesService.toggleFavorite(beach);
+                              } catch (_) {
+                                if (!context.mounted) {
+                                  return;
+                                }
+
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                      'Impossible de modifier les favoris.',
+                                    ),
+                                  ),
+                                );
+                              }
+                            },
+
+                            icon: AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 250),
+
+                              child: Icon(
+                                actif
+                                    ? Icons.favorite_rounded
+                                    : Icons.favorite_border,
+
+                                key: ValueKey(actif),
+
+                                color: actif
+                                    ? AppTheme.danger
+                                    : AppTheme.primary,
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+
+                  Positioned(
+                    left: 18,
+                    right: 18,
+                    bottom: 18,
+
                     child: Text(
-                      'Retrouvez vos coups de cœur, au même endroit.',
-                      style: TextStyle(
-                        color: AppTheme.textSecondary,
-                        fontSize: 13,
+                      beach.name,
+
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 26,
+                        fontWeight: FontWeight.w900,
                       ),
                     ),
                   ),
                 ],
               ),
 
-              const SizedBox(height: 15),
+              Padding(
+                padding: const EdgeInsets.all(18),
+
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.location_on_outlined,
+                          color: AppTheme.secondary,
+                          size: 20,
+                        ),
+
+                        const SizedBox(width: 6),
+
+                        Expanded(
+                          child: Text(
+                            beach.subtitle,
+
+                            style: const TextStyle(
+                              color: AppTheme.textSecondary,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 14),
+
+                    Text(
+                      beach.description,
+
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+
+                      style: const TextStyle(
+                        color: AppTheme.textSecondary,
+                        fontSize: 13,
+                        height: 1.5,
+                      ),
+                    ),
+
+                    const SizedBox(height: 18),
+
+                    SizedBox(
+                      width: double.infinity,
+
+                      child: ElevatedButton.icon(
+                        onPressed: () => ouvrirPlage(beach),
+
+                        icon: const Icon(Icons.explore_outlined),
+
+                        label: const Text('Découvrir'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ========================================
+  // INVITATION AUX ESCAPADES
+  // ========================================
+
+  Widget construireInvitation() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(26),
+
+      decoration: BoxDecoration(
+        gradient: AppTheme.premiumGradient,
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: AppTheme.premiumShadow,
+      ),
+
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+
+        spacing: 25,
+        runSpacing: 20,
+
+        children: [
+          const Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+
+            children: [
+              Icon(
+                Icons.flight_takeoff_rounded,
+                color: AppTheme.gold,
+                size: 35,
+              ),
+
+              SizedBox(height: 15),
+
+              Text(
+                'Prêt pour une escapade ?',
+
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 25,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
+              SizedBox(height: 8),
+
+              Text(
+                'Organisez votre prochaine aventure.',
+
+                style: TextStyle(color: Colors.white70),
+              ),
+            ],
+          ),
+
+          ElevatedButton.icon(
+            onPressed: () => changePage(3),
+
+            icon: const Icon(Icons.calendar_month_rounded),
+
+            label: const Text('Planifier mon voyage'),
+
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppTheme.gold,
+              foregroundColor: AppTheme.primary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ========================================
+// EFFETS INTERACTIFS 3D
+// ========================================
+
+class HoverCard extends StatefulWidget {
+  final Widget child;
+  final VoidCallback onTap;
+
+  const HoverCard({super.key, required this.child, required this.onTap});
+
+  @override
+  State<HoverCard> createState() => _HoverCardState();
+}
+
+class _HoverCardState extends State<HoverCard> {
+  bool survol = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+
+      onEnter: (_) {
+        setState(() {
+          survol = true;
+        });
+      },
+
+      onExit: (_) {
+        setState(() {
+          survol = false;
+        });
+      },
+
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 250),
+
+        curve: Curves.easeOutCubic,
+
+        transformAlignment: Alignment.center,
+
+        transform: Matrix4.identity()
+          ..setEntry(3, 2, 0.001)
+          ..translateByDouble(0, survol ? -6 : 0, 0, 1)
+          ..rotateX(survol ? 0.025 : 0)
+          ..rotateY(survol ? -0.025 : 0),
+
+        child: AnimatedScale(
+          scale: survol ? 1.015 : 1,
+
+          duration: const Duration(milliseconds: 250),
+
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+
+            onTap: widget.onTap,
+
+            child: widget.child,
           ),
         ),
       ),
