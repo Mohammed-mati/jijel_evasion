@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_theme.dart';
 import '../models/user_profile.dart';
 import '../services/profile_service.dart';
 import '../services/favorites_service.dart';
 import '../services/escapade_service.dart';
+import '../services/auth_service.dart';
+import 'login_page.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -16,6 +19,7 @@ class _ProfilePageState extends State<ProfilePage> {
   final _formKey = GlobalKey<FormState>();
 
   final _service = ProfileService();
+  final _authService = AuthService();
 
   final _nomController = TextEditingController();
   final _prenomController = TextEditingController();
@@ -24,6 +28,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
   bool chargement = true;
   bool enregistrement = false;
+  bool deconnexion = false;
   bool erreur = false;
 
   int nombreFavoris = 0;
@@ -38,6 +43,7 @@ class _ProfilePageState extends State<ProfilePage> {
   Future<void> chargerProfil() async {
     try {
       final profil = await _service.getProfile();
+      final compte = await _authService.getAccount();
 
       final escapades =
           await EscapadeService().getEscapades();
@@ -47,7 +53,7 @@ class _ProfilePageState extends State<ProfilePage> {
       setState(() {
         _nomController.text = profil.nom;
         _prenomController.text = profil.prenom;
-        _emailController.text = profil.email;
+        _emailController.text = compte?.email ?? profil.email;
         _telephoneController.text = profil.telephone;
 
         nombreFavoris =
@@ -69,7 +75,7 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Future<void> enregistrerProfil() async {
-    if (enregistrement) return;
+    if (enregistrement || deconnexion) return;
 
     if (!_formKey.currentState!.validate()) {
       return;
@@ -120,6 +126,104 @@ class _ProfilePageState extends State<ProfilePage> {
     }
   }
 
+  // DECONNEXION UTILISATEUR
+
+  Future<void> seDeconnecter() async {
+    if (deconnexion || enregistrement) return;
+
+    final confirmation = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
+
+          icon: const Icon(
+            Icons.logout,
+            color: Colors.red,
+            size: 40,
+          ),
+
+          title: const Text(
+            'Déconnexion',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: AppTheme.primary,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+
+          content: const Text(
+            'Voulez-vous vraiment vous déconnecter '
+            'de Jijel Évasion ?',
+            textAlign: TextAlign.center,
+          ),
+
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context, false);
+              },
+              child: const Text('Annuler'),
+            ),
+
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(context, true);
+              },
+
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red,
+                foregroundColor: Colors.white,
+              ),
+
+              child: const Text('Se déconnecter'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmation != true || !mounted) return;
+
+    setState(() {
+      deconnexion = true;
+    });
+
+    try {
+      await _authService.logout();
+
+      if (await _authService.isLoggedIn()) {
+        throw Exception('La session est toujours active.');
+      }
+
+      if (!mounted) return;
+
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const LoginPage(),
+        ),
+        (route) => false,
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        deconnexion = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Erreur lors de la déconnexion.',
+          ),
+        ),
+      );
+    }
+  }
+
   @override
   void dispose() {
     _nomController.dispose();
@@ -157,10 +261,12 @@ class _ProfilePageState extends State<ProfilePage> {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.all(20),
+
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(20),
         ),
+
         child: Column(
           children: [
             Icon(
@@ -215,14 +321,26 @@ class _ProfilePageState extends State<ProfilePage> {
             )
           : erreur
               ? Center(
-                  child: TextButton(
-                    onPressed: chargerProfil,
-                    child: const Text('Réessayer'),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextButton(
+                        onPressed: chargerProfil,
+                        child: const Text('Réessayer'),
+                      ),
+                      TextButton(
+                        onPressed: deconnexion
+                            ? null
+                            : seDeconnecter,
+                        child: const Text('Se déconnecter'),
+                      ),
+                    ],
                   ),
                 )
               : Center(
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.all(24),
+
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(
                         maxWidth: 500,
@@ -253,6 +371,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                 const CircleAvatar(
                                   radius: 45,
                                   backgroundColor: Colors.white,
+
                                   child: Icon(
                                     Icons.person_outline,
                                     size: 50,
@@ -266,7 +385,9 @@ class _ProfilePageState extends State<ProfilePage> {
                                   nomComplet.isEmpty
                                       ? 'Bienvenue, voyageur !'
                                       : nomComplet,
+
                                   textAlign: TextAlign.center,
+
                                   style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 25,
@@ -329,6 +450,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                 children: [
                                   const Text(
                                     'Informations personnelles',
+
                                     style: TextStyle(
                                       fontSize: 21,
                                       fontWeight: FontWeight.bold,
@@ -340,6 +462,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
                                   TextFormField(
                                     controller: _prenomController,
+
                                     decoration: decoration(
                                       'Prénom',
                                       Icons.person_outline,
@@ -359,6 +482,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
                                   TextFormField(
                                     controller: _nomController,
+
                                     decoration: decoration(
                                       'Nom',
                                       Icons.badge_outlined,
@@ -379,28 +503,26 @@ class _ProfilePageState extends State<ProfilePage> {
                                   TextFormField(
                                     controller: _emailController,
 
-                                    keyboardType:
-                                        TextInputType.emailAddress,
+                                    readOnly: true,
 
                                     decoration: decoration(
                                       'Adresse courriel',
                                       Icons.email_outlined,
+                                    ).copyWith(
+                                      suffixIcon: const Icon(
+                                        Icons.lock_outline,
+                                      ),
                                     ),
+                                  ),
 
-                                    validator: (value) {
-                                      final email =
-                                          value?.trim() ?? '';
+                                  const SizedBox(height: 8),
 
-                                      final valide = RegExp(
-                                        r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
-                                      ).hasMatch(email);
-
-                                      if (!valide) {
-                                        return 'Entrez un courriel valide.';
-                                      }
-
-                                      return null;
-                                    },
+                                  const Text(
+                                    'Le courriel est associé à votre compte.',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: AppTheme.textSecondary,
+                                    ),
                                   ),
 
                                   const SizedBox(height: 18),
@@ -408,8 +530,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                   TextFormField(
                                     controller: _telephoneController,
 
-                                    keyboardType:
-                                        TextInputType.phone,
+                                    keyboardType: TextInputType.phone,
 
                                     decoration: decoration(
                                       'Téléphone',
@@ -423,9 +544,10 @@ class _ProfilePageState extends State<ProfilePage> {
                                     height: 55,
 
                                     child: ElevatedButton.icon(
-                                      onPressed: enregistrement
-                                          ? null
-                                          : enregistrerProfil,
+                                      onPressed:
+                                          enregistrement || deconnexion
+                                              ? null
+                                              : enregistrerProfil,
 
                                       icon: const Icon(
                                         Icons.save_outlined,
@@ -445,8 +567,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                         foregroundColor:
                                             Colors.white,
 
-                                        shape:
-                                            RoundedRectangleBorder(
+                                        shape: RoundedRectangleBorder(
                                           borderRadius:
                                               BorderRadius.circular(15),
                                         ),
@@ -460,8 +581,97 @@ class _ProfilePageState extends State<ProfilePage> {
 
                           const SizedBox(height: 25),
 
+                          // SECTION DECONNEXION
+
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(24),
+
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius:
+                                  BorderRadius.circular(25),
+                            ),
+
+                            child: Column(
+                              crossAxisAlignment:
+                                  CrossAxisAlignment.stretch,
+
+                              children: [
+                                const Text(
+                                  'Gestion du compte',
+
+                                  style: TextStyle(
+                                    fontSize: 21,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppTheme.primary,
+                                  ),
+                                ),
+
+                                const SizedBox(height: 10),
+
+                                const Text(
+                                  'Vous pouvez fermer votre session '
+                                  'à tout moment.',
+
+                                  style: TextStyle(
+                                    color: AppTheme.textSecondary,
+                                    fontSize: 14,
+                                  ),
+                                ),
+
+                                const SizedBox(height: 20),
+
+                                SizedBox(
+                                  height: 55,
+
+                                  child: OutlinedButton.icon(
+                                    onPressed:
+                                        deconnexion || enregistrement
+                                            ? null
+                                            : seDeconnecter,
+
+                                    icon: const Icon(
+                                      Icons.logout,
+                                    ),
+
+                                    label: Text(
+                                      deconnexion
+                                          ? 'Déconnexion...'
+                                          : 'Se déconnecter',
+
+                                      style: const TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: Colors.red,
+
+                                      backgroundColor:
+                                          const Color(0xFFFFF1F2),
+
+                                      side: const BorderSide(
+                                        color: Colors.red,
+                                      ),
+
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(15),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+
+                          const SizedBox(height: 25),
+
                           const Text(
                             'Jijel Évasion • Version 1.0.0',
+
                             style: TextStyle(
                               color: AppTheme.textSecondary,
                               fontSize: 13,
