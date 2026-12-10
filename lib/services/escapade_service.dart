@@ -1,5 +1,7 @@
 import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../models/escapade.dart';
 
 class EscapadeService {
@@ -16,18 +18,14 @@ class EscapadeService {
 
     final List<dynamic> liste = jsonDecode(data);
 
-    return liste
-        .map((item) => Escapade.fromJson(item))
-        .toList();
+    return liste.map((item) => Escapade.fromJson(item)).toList();
   }
 
   // Sauvegarder
   Future<void> sauvegarder(List<Escapade> escapades) async {
     final prefs = await SharedPreferences.getInstance();
 
-    final data = jsonEncode(
-      escapades.map((e) => e.toJson()).toList(),
-    );
+    final data = jsonEncode(escapades.map((e) => e.toJson()).toList());
 
     await prefs.setString(key, data);
   }
@@ -45,9 +43,7 @@ class EscapadeService {
   Future<void> modifier(Escapade escapade) async {
     final escapades = await getEscapades();
 
-    final index = escapades.indexWhere(
-      (e) => e.id == escapade.id,
-    );
+    final index = escapades.indexWhere((e) => e.id == escapade.id);
 
     if (index != -1) {
       escapades[index] = escapade;

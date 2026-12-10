@@ -53,29 +53,22 @@ class _LoginPageState extends State<LoginPage> {
       if (resultat) {
         Navigator.pushAndRemoveUntil(
           context,
-          MaterialPageRoute(
-            builder: (context) => const HomePage(),
-          ),
+          MaterialPageRoute(builder: (context) => const HomePage()),
           (route) => false,
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             backgroundColor: Colors.red,
-            content: Text(
-              'Adresse e-mail ou mot de passe incorrect.',
-            ),
+            content: Text('Adresse e-mail ou mot de passe incorrect.'),
           ),
         );
       }
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Erreur de connexion.'),
-        ),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Erreur de connexion.')));
     } finally {
       if (mounted) {
         setState(() {
@@ -85,16 +78,10 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
-  InputDecoration decoration(
-    String hint,
-    IconData icon,
-  ) {
+  InputDecoration decoration(String hint, IconData icon) {
     return InputDecoration(
       hintText: hint,
-      prefixIcon: Icon(
-        icon,
-        color: AppTheme.secondary,
-      ),
+      prefixIcon: Icon(icon, color: AppTheme.secondary),
       filled: true,
       fillColor: AppTheme.background,
       border: OutlineInputBorder(
@@ -113,19 +100,13 @@ class _LoginPageState extends State<LoginPage> {
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child: Container(
-              constraints: const BoxConstraints(
-                maxWidth: 380,
-              ),
+              constraints: const BoxConstraints(maxWidth: 380),
               child: Column(
                 children: [
                   const CircleAvatar(
                     radius: 34,
                     backgroundColor: AppTheme.primary,
-                    child: Icon(
-                      Icons.anchor,
-                      color: Colors.white,
-                      size: 36,
-                    ),
+                    child: Icon(Icons.anchor, color: Colors.white, size: 36),
                   ),
 
                   const SizedBox(height: 16),
@@ -156,9 +137,7 @@ class _LoginPageState extends State<LoginPage> {
                       borderRadius: BorderRadius.circular(24),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(
-                            alpha: 0.05,
-                          ),
+                          color: Colors.black.withValues(alpha: 0.05),
                           blurRadius: 20,
                           offset: const Offset(0, 8),
                         ),
@@ -167,8 +146,7 @@ class _LoginPageState extends State<LoginPage> {
                     child: Form(
                       key: _formKey,
                       child: Column(
-                        crossAxisAlignment:
-                            CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
                             'Adresse e-mail',
@@ -182,19 +160,16 @@ class _LoginPageState extends State<LoginPage> {
 
                           TextFormField(
                             controller: _emailController,
-                            keyboardType:
-                                TextInputType.emailAddress,
+                            keyboardType: TextInputType.emailAddress,
                             decoration: decoration(
                               'votre@email.com',
                               Icons.email_outlined,
                             ),
                             validator: (value) {
-                              final email =
-                                  value?.trim() ?? '';
+                              final email = value?.trim() ?? '';
 
-                              if (!RegExp(
-                                r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
-                              ).hasMatch(email)) {
+                              if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                                  .hasMatch(email)) {
                                 return 'Entrez un e-mail valide.';
                               }
 
@@ -217,27 +192,26 @@ class _LoginPageState extends State<LoginPage> {
                           TextFormField(
                             controller: _passwordController,
                             obscureText: masquerPassword,
-                            decoration: decoration(
-                              '••••••••',
-                              Icons.lock_outline,
-                            ).copyWith(
-                              suffixIcon: IconButton(
-                                onPressed: () {
-                                  setState(() {
-                                    masquerPassword =
-                                        !masquerPassword;
-                                  });
-                                },
-                                icon: Icon(
-                                  masquerPassword
-                                      ? Icons.visibility_off
-                                      : Icons.visibility,
+                            decoration:
+                                decoration(
+                                  '••••••••',
+                                  Icons.lock_outline,
+                                ).copyWith(
+                                  suffixIcon: IconButton(
+                                    onPressed: () {
+                                      setState(() {
+                                        masquerPassword = !masquerPassword;
+                                      });
+                                    },
+                                    icon: Icon(
+                                      masquerPassword
+                                          ? Icons.visibility_off
+                                          : Icons.visibility,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ),
                             validator: (value) {
-                              if (value == null ||
-                                  value.isEmpty) {
+                              if (value == null || value.isEmpty) {
                                 return 'Entrez votre mot de passe.';
                               }
 
@@ -251,24 +225,19 @@ class _LoginPageState extends State<LoginPage> {
                             width: double.infinity,
                             height: 54,
                             child: ElevatedButton(
-                              onPressed: chargement
-                                  ? null
-                                  : connexion,
+                              onPressed: chargement ? null : connexion,
                               style: ElevatedButton.styleFrom(
-                                backgroundColor:
-                                    AppTheme.primary,
+                                backgroundColor: AppTheme.primary,
                                 foregroundColor: Colors.white,
                                 shape: RoundedRectangleBorder(
-                                  borderRadius:
-                                      BorderRadius.circular(16),
+                                  borderRadius: BorderRadius.circular(16),
                                 ),
                               ),
                               child: chargement
                                   ? const SizedBox(
                                       height: 22,
                                       width: 22,
-                                      child:
-                                          CircularProgressIndicator(
+                                      child: CircularProgressIndicator(
                                         strokeWidth: 2,
                                         color: Colors.white,
                                       ),
@@ -276,8 +245,7 @@ class _LoginPageState extends State<LoginPage> {
                                   : const Text(
                                       'Se connecter',
                                       style: TextStyle(
-                                        fontWeight:
-                                            FontWeight.bold,
+                                        fontWeight: FontWeight.bold,
                                         fontSize: 16,
                                       ),
                                     ),
@@ -301,21 +269,17 @@ class _LoginPageState extends State<LoginPage> {
                                     },
                               child: const Text.rich(
                                 TextSpan(
-                                  text:
-                                      "Vous n'avez pas de compte ? ",
+                                  text: "Vous n'avez pas de compte ? ",
                                   style: TextStyle(
-                                    color:
-                                        AppTheme.textSecondary,
+                                    color: AppTheme.textSecondary,
                                     fontSize: 12,
                                   ),
                                   children: [
                                     TextSpan(
                                       text: 'Inscrivez-vous',
                                       style: TextStyle(
-                                        color:
-                                            AppTheme.secondary,
-                                        fontWeight:
-                                            FontWeight.bold,
+                                        color: AppTheme.secondary,
+                                        fontWeight: FontWeight.bold,
                                       ),
                                     ),
                                   ],

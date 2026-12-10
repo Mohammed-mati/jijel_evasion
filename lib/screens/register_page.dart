@@ -7,8 +7,7 @@ class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
 
   @override
-  State<RegisterPage> createState() =>
-      _RegisterPageState();
+  State<RegisterPage> createState() => _RegisterPageState();
 }
 
 class _RegisterPageState extends State<RegisterPage> {
@@ -57,9 +56,7 @@ class _RegisterPageState extends State<RegisterPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           backgroundColor: AppTheme.secondary,
-          content: Text(
-            'Compte créé avec succès ! Connectez-vous.',
-          ),
+          content: Text('Compte créé avec succès ! Connectez-vous.'),
         ),
       );
 
@@ -70,9 +67,7 @@ class _RegisterPageState extends State<RegisterPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: Colors.red,
-          content: Text(
-            e.toString().replaceFirst('Exception: ', ''),
-          ),
+          content: Text(e.toString().replaceFirst('Exception: ', '')),
         ),
       );
     } finally {
@@ -84,16 +79,10 @@ class _RegisterPageState extends State<RegisterPage> {
     }
   }
 
-  InputDecoration inputStyle(
-    String label,
-    IconData icon,
-  ) {
+  InputDecoration inputStyle(String label, IconData icon) {
     return InputDecoration(
       labelText: label,
-      prefixIcon: Icon(
-        icon,
-        color: AppTheme.primary,
-      ),
+      prefixIcon: Icon(icon, color: AppTheme.primary),
       filled: true,
       fillColor: AppTheme.background,
       border: OutlineInputBorder(
@@ -119,19 +108,13 @@ class _RegisterPageState extends State<RegisterPage> {
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child: Container(
-              constraints: const BoxConstraints(
-                maxWidth: 380,
-              ),
+              constraints: const BoxConstraints(maxWidth: 380),
               child: Column(
                 children: [
                   const CircleAvatar(
                     radius: 34,
                     backgroundColor: AppTheme.primary,
-                    child: Icon(
-                      Icons.anchor,
-                      color: Colors.white,
-                      size: 36,
-                    ),
+                    child: Icon(Icons.anchor, color: Colors.white, size: 36),
                   ),
 
                   const SizedBox(height: 16),
@@ -165,9 +148,7 @@ class _RegisterPageState extends State<RegisterPage> {
                       borderRadius: BorderRadius.circular(24),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(
-                            alpha: 0.05,
-                          ),
+                          color: Colors.black.withValues(alpha: 0.05),
                           blurRadius: 20,
                           offset: const Offset(0, 8),
                         ),
@@ -186,8 +167,7 @@ class _RegisterPageState extends State<RegisterPage> {
                             validator: (value) {
                               final nom = value?.trim() ?? '';
 
-                              if (nom.split(RegExp(r'\s+'))
-                                      .length < 2) {
+                              if (nom.split(RegExp(r'\s+')).length < 2) {
                                 return 'Entrez votre prénom et votre nom.';
                               }
 
@@ -199,19 +179,16 @@ class _RegisterPageState extends State<RegisterPage> {
 
                           TextFormField(
                             controller: _emailController,
-                            keyboardType:
-                                TextInputType.emailAddress,
+                            keyboardType: TextInputType.emailAddress,
                             decoration: inputStyle(
                               'Adresse e-mail',
                               Icons.email_outlined,
                             ),
                             validator: (value) {
-                              final email =
-                                  value?.trim() ?? '';
+                              final email = value?.trim() ?? '';
 
-                              if (!RegExp(
-                                r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
-                              ).hasMatch(email)) {
+                              if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                                  .hasMatch(email)) {
                                 return 'Entrez un e-mail valide.';
                               }
 
@@ -224,27 +201,26 @@ class _RegisterPageState extends State<RegisterPage> {
                           TextFormField(
                             controller: _passwordController,
                             obscureText: masquerPassword,
-                            decoration: inputStyle(
-                              'Mot de passe',
-                              Icons.lock_outline,
-                            ).copyWith(
-                              suffixIcon: IconButton(
-                                onPressed: () {
-                                  setState(() {
-                                    masquerPassword =
-                                        !masquerPassword;
-                                  });
-                                },
-                                icon: Icon(
-                                  masquerPassword
-                                      ? Icons.visibility_off
-                                      : Icons.visibility,
+                            decoration:
+                                inputStyle(
+                                  'Mot de passe',
+                                  Icons.lock_outline,
+                                ).copyWith(
+                                  suffixIcon: IconButton(
+                                    onPressed: () {
+                                      setState(() {
+                                        masquerPassword = !masquerPassword;
+                                      });
+                                    },
+                                    icon: Icon(
+                                      masquerPassword
+                                          ? Icons.visibility_off
+                                          : Icons.visibility,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ),
                             validator: (value) {
-                              if (value == null ||
-                                  value.length < 8) {
+                              if (value == null || value.length < 8) {
                                 return 'Minimum 8 caractères.';
                               }
 
@@ -255,16 +231,14 @@ class _RegisterPageState extends State<RegisterPage> {
                           const SizedBox(height: 16),
 
                           TextFormField(
-                            controller:
-                                _confirmationController,
+                            controller: _confirmationController,
                             obscureText: masquerPassword,
                             decoration: inputStyle(
                               'Confirmer le mot de passe',
                               Icons.lock_outline,
                             ),
                             validator: (value) {
-                              if (value !=
-                                  _passwordController.text) {
+                              if (value != _passwordController.text) {
                                 return 'Les mots de passe sont différents.';
                               }
 
@@ -278,16 +252,12 @@ class _RegisterPageState extends State<RegisterPage> {
                             width: double.infinity,
                             height: 54,
                             child: ElevatedButton(
-                              onPressed: chargement
-                                  ? null
-                                  : inscription,
+                              onPressed: chargement ? null : inscription,
                               style: ElevatedButton.styleFrom(
-                                backgroundColor:
-                                    AppTheme.primary,
+                                backgroundColor: AppTheme.primary,
                                 foregroundColor: Colors.white,
                                 shape: RoundedRectangleBorder(
-                                  borderRadius:
-                                      BorderRadius.circular(16),
+                                  borderRadius: BorderRadius.circular(16),
                                 ),
                               ),
                               child: Text(

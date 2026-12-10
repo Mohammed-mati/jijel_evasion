@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/escapade.dart';
 import '../services/escapade_service.dart';
 import 'escapade_form_page.dart';
@@ -7,8 +8,7 @@ class EscapadesPage extends StatefulWidget {
   const EscapadesPage({super.key});
 
   @override
-  State<EscapadesPage> createState() =>
-      _EscapadesPageState();
+  State<EscapadesPage> createState() => _EscapadesPageState();
 }
 
 class _EscapadesPageState extends State<EscapadesPage> {
@@ -50,15 +50,11 @@ class _EscapadesPageState extends State<EscapadesPage> {
     }
   }
 
-  Future<void> ouvrirFormulaire({
-    Escapade? escapade,
-  }) async {
+  Future<void> ouvrirFormulaire({Escapade? escapade}) async {
     final resultat = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
-        builder: (context) => EscapadeFormPage(
-          escapade: escapade,
-        ),
+        builder: (context) => EscapadeFormPage(escapade: escapade),
       ),
     );
 
@@ -105,18 +101,13 @@ class _EscapadesPageState extends State<EscapadesPage> {
 
         if (!mounted) return;
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Escapade supprimée.'),
-          ),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('Escapade supprimée.')));
       } catch (e) {
         if (!mounted) return;
 
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Impossible de supprimer.'),
-          ),
+          const SnackBar(content: Text('Impossible de supprimer.')),
         );
       }
     }
@@ -164,9 +155,7 @@ class _EscapadesPageState extends State<EscapadesPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ClipRRect(
-            borderRadius: const BorderRadius.vertical(
-              top: Radius.circular(22),
-            ),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
             child: Image.asset(
               imagePlage(escapade.plage),
               height: 180,
@@ -193,11 +182,7 @@ class _EscapadesPageState extends State<EscapadesPage> {
 
                 Row(
                   children: [
-                    Icon(
-                      Icons.calendar_today,
-                      color: turquoise,
-                      size: 20,
-                    ),
+                    Icon(Icons.calendar_today, color: turquoise, size: 20),
                     const SizedBox(width: 10),
                     Text(afficherDate(escapade.date)),
                   ],
@@ -207,14 +192,9 @@ class _EscapadesPageState extends State<EscapadesPage> {
 
                 Row(
                   children: [
-                    Icon(
-                      Icons.people_outline,
-                      color: turquoise,
-                    ),
+                    Icon(Icons.people_outline, color: turquoise),
                     const SizedBox(width: 10),
-                    Text(
-                      '${escapade.personnes} personne(s)',
-                    ),
+                    Text('${escapade.personnes} personne(s)'),
                   ],
                 ),
 
@@ -222,9 +202,7 @@ class _EscapadesPageState extends State<EscapadesPage> {
                   const SizedBox(height: 15),
                   Text(
                     escapade.notes,
-                    style: const TextStyle(
-                      color: Color(0xFF64748B),
-                    ),
+                    style: const TextStyle(color: Color(0xFF64748B)),
                   ),
                 ],
 
@@ -236,9 +214,7 @@ class _EscapadesPageState extends State<EscapadesPage> {
                   children: [
                     OutlinedButton.icon(
                       onPressed: () {
-                        ouvrirFormulaire(
-                          escapade: escapade,
-                        );
+                        ouvrirFormulaire(escapade: escapade);
                       },
                       icon: const Icon(Icons.edit_outlined),
                       label: const Text('Modifier'),
@@ -277,11 +253,7 @@ class _EscapadesPageState extends State<EscapadesPage> {
       ),
       child: Column(
         children: [
-          Icon(
-            Icons.calendar_month_outlined,
-            size: 65,
-            color: turquoise,
-          ),
+          Icon(Icons.calendar_month_outlined, size: 65, color: turquoise),
 
           const SizedBox(height: 20),
 
@@ -300,9 +272,7 @@ class _EscapadesPageState extends State<EscapadesPage> {
             'Planifiez votre prochaine visite '
             'sur les plages de Jijel.',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: Color(0xFF64748B),
-            ),
+            style: TextStyle(color: Color(0xFF64748B)),
           ),
         ],
       ),
@@ -320,75 +290,68 @@ class _EscapadesPageState extends State<EscapadesPage> {
       ),
 
       body: chargement
-          ? const Center(
-              child: CircularProgressIndicator(),
-            )
+          ? const Center(child: CircularProgressIndicator())
           : erreur
-              ? Center(
-                  child: TextButton(
-                    onPressed: chargerEscapades,
-                    child: const Text('Réessayer'),
-                  ),
-                )
-              : Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: 550,
+          ? Center(
+              child: TextButton(
+                onPressed: chargerEscapades,
+                child: const Text('Réessayer'),
+              ),
+            )
+          : Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 550),
+                child: ListView(
+                  padding: const EdgeInsets.all(24),
+                  children: [
+                    Text(
+                      'Mes escapades',
+                      style: TextStyle(
+                        color: bleu,
+                        fontSize: 30,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
-                    child: ListView(
-                      padding: const EdgeInsets.all(24),
-                      children: [
-                        Text(
-                          'Mes escapades',
-                          style: TextStyle(
-                            color: bleu,
-                            fontSize: 30,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
 
-                        const SizedBox(height: 10),
+                    const SizedBox(height: 10),
 
-                        Text(
-                          '${escapades.length} escapade(s) '
-                          'planifiée(s).',
-                          style: const TextStyle(
-                            color: Color(0xFF64748B),
-                            fontSize: 16,
-                          ),
-                        ),
-
-                        const SizedBox(height: 25),
-
-                        ElevatedButton.icon(
-                          onPressed: () {
-                            ouvrirFormulaire();
-                          },
-                          icon: const Icon(Icons.add),
-                          label: const Text(
-                            'Planifier une escapade',
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: bleu,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.all(18),
-                            shape: RoundedRectangleBorder(
-                              borderRadius:
-                                  BorderRadius.circular(15),
-                            ),
-                          ),
-                        ),
-
-                        const SizedBox(height: 25),
-
-                        if (escapades.isEmpty)
-                          aucuneEscapade()
-                        else
-                          ...escapades.map(carteEscapade),
-                      ],
+                    Text(
+                      '${escapades.length} escapade(s) '
+                      'planifiée(s).',
+                      style: const TextStyle(
+                        color: Color(0xFF64748B),
+                        fontSize: 16,
+                      ),
                     ),
-                  ),
+
+                    const SizedBox(height: 25),
+
+                    ElevatedButton.icon(
+                      onPressed: () {
+                        ouvrirFormulaire();
+                      },
+                      icon: const Icon(Icons.add),
+                      label: const Text('Planifier une escapade'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: bleu,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.all(18),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(15),
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 25),
+
+                    if (escapades.isEmpty)
+                      aucuneEscapade()
+                    else
+                      ...escapades.map(carteEscapade),
+                  ],
                 ),
+              ),
+            ),
     );
   }
 }

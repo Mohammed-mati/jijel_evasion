@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/beach.dart';
 import '../services/favorites_service.dart';
 import '../theme/app_theme.dart';
@@ -11,111 +12,147 @@ class FavoritesPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return ValueListenableBuilder<List<String>>(
       valueListenable: FavoritesService.favorites,
+
       builder: (context, favorites, child) {
-        final favoriteBeaches = beaches
+        final plagesFavorites = beaches
             .where((beach) => favorites.contains(beach.name))
             .toList();
 
         return SingleChildScrollView(
           padding: const EdgeInsets.all(24),
+
           child: Center(
-            child: Container(
-              constraints: const BoxConstraints(maxWidth: 500),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 600),
+
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+
                 children: [
-                  const Text(
-                    'Mes favoris',
-                    style: TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.primary,
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(25),
+
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(26),
+
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+
+                        colors: [AppTheme.primary, AppTheme.secondary],
+                      ),
+
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppTheme.primary.withValues(alpha: 0.18),
+
+                          blurRadius: 20,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
+                    ),
+
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+
+                      children: [
+                        const Icon(
+                          Icons.favorite,
+                          color: Colors.white,
+                          size: 38,
+                        ),
+
+                        const SizedBox(height: 15),
+
+                        const Text(
+                          'Mes favoris',
+
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 30,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+
+                        const SizedBox(height: 8),
+
+                        Text(
+                          '${plagesFavorites.length} plage(s) '
+                          'dans vos favoris.',
+
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 15,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
 
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 25),
 
-                  Text(
-                    '${favoriteBeaches.length} plage(s) enregistrée(s), '
-                    'mille envies d’évasion.',
-                    style: const TextStyle(
-                      color: AppTheme.textSecondary,
-                      fontSize: 15,
-                    ),
-                  ),
-
-                  const SizedBox(height: 24),
-
-                  if (favoriteBeaches.isEmpty)
+                  if (plagesFavorites.isEmpty)
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.all(40),
+
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(20),
+
+                        borderRadius: BorderRadius.circular(26),
                       ),
+
                       child: const Column(
                         children: [
-                          Icon(
-                            Icons.favorite_border,
-                            size: 65,
-                            color: AppTheme.secondary,
+                          CircleAvatar(
+                            radius: 45,
+                            backgroundColor: AppTheme.lightTurquoise,
+
+                            child: Icon(
+                              Icons.favorite_border,
+                              color: AppTheme.secondary,
+                              size: 48,
+                            ),
                           ),
-                          SizedBox(height: 20),
+
+                          SizedBox(height: 22),
+
                           Text(
                             'Aucun favori',
+
                             style: TextStyle(
-                              fontSize: 22,
+                              fontSize: 23,
                               fontWeight: FontWeight.bold,
                               color: AppTheme.primary,
                             ),
                           ),
-                          SizedBox(height: 10),
+
+                          SizedBox(height: 12),
+
                           Text(
-                            'Explorez les plages pour ajouter '
-                            'vos coups de cœur.',
+                            'Explorez les plages de Jijel '
+                            'et ajoutez vos destinations préférées.',
+
                             textAlign: TextAlign.center,
+
                             style: TextStyle(
                               color: AppTheme.textSecondary,
+                              fontSize: 15,
+                              height: 1.6,
                             ),
                           ),
                         ],
                       ),
                     ),
 
-                  ...favoriteBeaches.map(
+                  ...plagesFavorites.map(
                     (beach) => Padding(
-                      padding: const EdgeInsets.only(bottom: 18),
+                      key: ValueKey(beach.name),
+
+                      padding: const EdgeInsets.only(bottom: 22),
+
                       child: favoriteCard(context, beach),
-                    ),
-                  ),
-
-                  const SizedBox(height: 10),
-
-                  Container(
-                    padding: const EdgeInsets.all(18),
-                    decoration: BoxDecoration(
-                      color: AppTheme.lightTurquoise,
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    child: const Row(
-                      children: [
-                        Icon(
-                          Icons.favorite_border,
-                          color: AppTheme.secondary,
-                        ),
-                        SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            'Vos envies restent ici. Explorez les '
-                            'plages pour ajouter d’autres coups de cœur.',
-                            style: TextStyle(
-                              color: AppTheme.secondary,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ),
-                      ],
                     ),
                   ),
                 ],
@@ -131,42 +168,93 @@ class FavoritesPage extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(26),
+
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 15,
-            offset: const Offset(0, 5),
+            color: AppTheme.primary.withValues(alpha: 0.08),
+
+            blurRadius: 20,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
+
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+
         children: [
           ClipRRect(
-            borderRadius: const BorderRadius.vertical(
-              top: Radius.circular(20),
-            ),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+
             child: Stack(
               children: [
-                Image.asset(
-                  beach.image,
-                  width: double.infinity,
-                  height: 180,
-                  fit: BoxFit.cover,
+                Hero(
+                  tag: 'beach-${beach.name}',
+
+                  child: Image.asset(
+                    beach.image,
+                    width: double.infinity,
+                    height: 220,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+
+                Positioned.fill(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+
+                        colors: [
+                          Colors.transparent,
+                          Colors.black.withValues(alpha: 0.65),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
 
                 Positioned(
-                  top: 12,
-                  right: 12,
+                  top: 15,
+                  right: 15,
+
                   child: IconButton(
+                    tooltip: 'Retirer des favoris',
+
                     style: IconButton.styleFrom(
                       backgroundColor: Colors.white,
-                      foregroundColor: AppTheme.secondary,
+                      foregroundColor: AppTheme.danger,
                     ),
+
                     onPressed: () {
                       FavoritesService.removeFavorite(beach);
+
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('${beach.name} retirée des favoris.'),
+                        ),
+                      );
                     },
+
                     icon: const Icon(Icons.favorite),
+                  ),
+                ),
+
+                Positioned(
+                  bottom: 20,
+                  left: 20,
+                  right: 20,
+
+                  child: Text(
+                    beach.name,
+
+                    style: const TextStyle(
+                      fontSize: 28,
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ],
@@ -174,54 +262,54 @@ class FavoritesPage extends StatelessWidget {
           ),
 
           Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        beach.name,
-                        style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.primary,
-                        ),
-                      ),
+            padding: const EdgeInsets.all(20),
 
-                      TextButton(
-                        style: TextButton.styleFrom(
-                          padding: EdgeInsets.zero,
-                          foregroundColor: AppTheme.secondary,
-                          alignment: Alignment.centerLeft,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+
+              children: [
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.location_on_outlined,
+                      color: AppTheme.secondary,
+                    ),
+
+                    const SizedBox(width: 8),
+
+                    Expanded(
+                      child: Text(
+                        beach.subtitle,
+
+                        style: const TextStyle(
+                          color: AppTheme.textSecondary,
+                          fontSize: 14,
                         ),
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  BeachDetailsPage(beach: beach),
-                            ),
-                          );
-                        },
-                        child: const Text('Voir les détails →'),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
 
-                OutlinedButton.icon(
-                  onPressed: () {
-                    FavoritesService.removeFavorite(beach);
-                  },
-                  icon: const Icon(
-                    Icons.delete_outline,
-                    size: 18,
-                  ),
-                  label: const Text('Retirer'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppTheme.textSecondary,
+                const SizedBox(height: 18),
+
+                SizedBox(
+                  width: double.infinity,
+                  height: 50,
+
+                  child: ElevatedButton.icon(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+
+                        MaterialPageRoute(
+                          builder: (context) => BeachDetailsPage(beach: beach),
+                        ),
+                      );
+                    },
+
+                    icon: const Icon(Icons.arrow_outward),
+
+                    label: const Text('Voir les détails'),
                   ),
                 ),
               ],

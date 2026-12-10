@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../models/beach.dart';
 
 class FavoritesService {
@@ -9,8 +10,7 @@ class FavoritesService {
   static Future<void> loadFavorites() async {
     final prefs = await SharedPreferences.getInstance();
 
-    favorites.value =
-        prefs.getStringList('favorites') ?? [];
+    favorites.value = prefs.getStringList('favorites') ?? [];
   }
 
   static bool isFavorite(Beach beach) {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_theme.dart';
 import 'beaches_page.dart';
 import 'favorites_page.dart';
@@ -24,9 +25,7 @@ class _HomePageState extends State<HomePage> {
   void ouvrirProfil() {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => const ProfilePage(),
-      ),
+      MaterialPageRoute(builder: (context) => const ProfilePage()),
     );
   }
 
@@ -52,17 +51,13 @@ class _HomePageState extends State<HomePage> {
                 children: [
                   CircleAvatar(
                     backgroundColor: AppTheme.primary,
-                    child: Icon(
-                      Icons.anchor,
-                      color: Colors.white,
-                    ),
+                    child: Icon(Icons.anchor, color: Colors.white),
                   ),
 
                   SizedBox(width: 10),
 
                   Column(
-                    crossAxisAlignment:
-                        CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'Jijel Évasion',
@@ -149,9 +144,7 @@ class _HomePageState extends State<HomePage> {
       padding: const EdgeInsets.all(24),
       child: Center(
         child: Container(
-          constraints: const BoxConstraints(
-            maxWidth: 500,
-          ),
+          constraints: const BoxConstraints(maxWidth: 500),
 
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -169,10 +162,7 @@ class _HomePageState extends State<HomePage> {
 
               const Text(
                 'Votre prochaine escapade commence ici.',
-                style: TextStyle(
-                  color: AppTheme.textSecondary,
-                  fontSize: 15,
-                ),
+                style: TextStyle(color: AppTheme.textSecondary, fontSize: 15),
               ),
 
               const SizedBox(height: 20),
@@ -196,9 +186,7 @@ class _HomePageState extends State<HomePage> {
                           end: Alignment.bottomCenter,
                           colors: [
                             Colors.transparent,
-                            Colors.black.withValues(
-                              alpha: 0.75,
-                            ),
+                            Colors.black.withValues(alpha: 0.75),
                           ],
                         ),
                       ),
@@ -209,8 +197,7 @@ class _HomePageState extends State<HomePage> {
                       left: 24,
                       right: 24,
                       child: Column(
-                        crossAxisAlignment:
-                            CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
                             children: [
@@ -224,9 +211,7 @@ class _HomePageState extends State<HomePage> {
 
                               Text(
                                 'Le littoral de Jijel',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                ),
+                                style: TextStyle(color: Colors.white),
                               ),
                             ],
                           ),
@@ -278,10 +263,7 @@ class _HomePageState extends State<HomePage> {
 
                   label: const Text(
                     'Explorer les plages',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                 ),
               ),
@@ -307,10 +289,7 @@ class _HomePageState extends State<HomePage> {
 
                   label: const Text(
                     'Mes favoris',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                 ),
               ),
@@ -324,9 +303,7 @@ class _HomePageState extends State<HomePage> {
                   style: OutlinedButton.styleFrom(
                     backgroundColor: Colors.white,
                     foregroundColor: AppTheme.primary,
-                    side: const BorderSide(
-                      color: AppTheme.primary,
-                    ),
+                    side: const BorderSide(color: AppTheme.primary),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
@@ -334,16 +311,11 @@ class _HomePageState extends State<HomePage> {
 
                   onPressed: () => changePage(3),
 
-                  icon: const Icon(
-                    Icons.calendar_month_outlined,
-                  ),
+                  icon: const Icon(Icons.calendar_month_outlined),
 
                   label: const Text(
                     'Mes escapades',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                 ),
               ),
@@ -357,9 +329,7 @@ class _HomePageState extends State<HomePage> {
                   style: OutlinedButton.styleFrom(
                     backgroundColor: Colors.white,
                     foregroundColor: AppTheme.secondary,
-                    side: const BorderSide(
-                      color: AppTheme.secondary,
-                    ),
+                    side: const BorderSide(color: AppTheme.secondary),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
@@ -371,10 +341,7 @@ class _HomePageState extends State<HomePage> {
 
                   label: const Text(
                     'Mon profil',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                 ),
               ),
@@ -383,10 +350,7 @@ class _HomePageState extends State<HomePage> {
 
               const Row(
                 children: [
-                  Icon(
-                    Icons.waves,
-                    color: AppTheme.secondary,
-                  ),
+                  Icon(Icons.waves, color: AppTheme.secondary),
 
                   SizedBox(width: 10),
 

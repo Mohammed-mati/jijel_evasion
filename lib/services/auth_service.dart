@@ -15,18 +15,11 @@ class AuthService {
   String genererSalt() {
     final random = Random.secure();
 
-    return base64UrlEncode(
-      List<int>.generate(
-        32,
-        (_) => random.nextInt(256),
-      ),
-    );
+    return base64UrlEncode(List<int>.generate(32, (_) => random.nextInt(256)));
   }
 
   String hashPassword(String password, String salt) {
-    return sha256
-        .convert(utf8.encode('$salt:$password'))
-        .toString();
+    return sha256.convert(utf8.encode('$salt:$password')).toString();
   }
 
   Future<UserAccount?> getAccount() async {
@@ -52,9 +45,7 @@ class AuthService {
     final ancienCompte = await getAccount();
 
     if (ancienCompte != null) {
-      throw Exception(
-        'Un compte existe déjà sur cet appareil.',
-      );
+      throw Exception('Un compte existe déjà sur cet appareil.');
     }
 
     final salt = genererSalt();
@@ -70,9 +61,7 @@ class AuthService {
 
     final prenom = parties.first;
 
-    final nom = parties.length > 1
-        ? parties.skip(1).join(' ')
-        : '';
+    final nom = parties.length > 1 ? parties.skip(1).join(' ') : '';
 
     await ProfileService().saveProfile(
       UserProfile(
@@ -89,17 +78,12 @@ class AuthService {
     );
 
     if (!success) {
-      throw Exception(
-        'Impossible de créer le compte.',
-      );
+      throw Exception('Impossible de créer le compte.');
     }
   }
 
   // CONNEXION
-  Future<bool> login({
-    required String email,
-    required String password,
-  }) async {
+  Future<bool> login({required String email, required String password}) async {
     final prefs = await SharedPreferences.getInstance();
 
     final account = await getAccount();
@@ -108,12 +92,10 @@ class AuthService {
       return false;
     }
 
-    final emailValide =
-        account.email == email.trim().toLowerCase();
+    final emailValide = account.email == email.trim().toLowerCase();
 
     final passwordValide =
-        account.passwordHash ==
-            hashPassword(password, account.salt);
+        account.passwordHash == hashPassword(password, account.salt);
 
     if (emailValide && passwordValide) {
       return await prefs.setBool(sessionKey, true);
@@ -128,8 +110,7 @@ class AuthService {
 
     final account = await getAccount();
 
-    return account != null &&
-        (prefs.getBool(sessionKey) ?? false);
+    return account != null && (prefs.getBool(sessionKey) ?? false);
   }
 
   // DECONNEXION

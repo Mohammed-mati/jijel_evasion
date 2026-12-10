@@ -1,18 +1,15 @@
 import 'package:flutter/material.dart';
+
 import '../models/escapade.dart';
 import '../services/escapade_service.dart';
 
 class EscapadeFormPage extends StatefulWidget {
   final Escapade? escapade;
 
-  const EscapadeFormPage({
-    super.key,
-    this.escapade,
-  });
+  const EscapadeFormPage({super.key, this.escapade});
 
   @override
-  State<EscapadeFormPage> createState() =>
-      _EscapadeFormPageState();
+  State<EscapadeFormPage> createState() => _EscapadeFormPageState();
 }
 
 class _EscapadeFormPageState extends State<EscapadeFormPage> {
@@ -38,8 +35,7 @@ class _EscapadeFormPageState extends State<EscapadeFormPage> {
       plage = widget.escapade!.plage;
       date = DateTime.tryParse(widget.escapade!.date);
 
-      _personnesController.text =
-          widget.escapade!.personnes.toString();
+      _personnesController.text = widget.escapade!.personnes.toString();
 
       _notesController.text = widget.escapade!.notes;
     } else {
@@ -80,9 +76,7 @@ class _EscapadeFormPageState extends State<EscapadeFormPage> {
 
     if (date == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Veuillez choisir une date.'),
-        ),
+        const SnackBar(content: Text('Veuillez choisir une date.')),
       );
       return;
     }
@@ -92,7 +86,8 @@ class _EscapadeFormPageState extends State<EscapadeFormPage> {
     });
 
     final escapade = Escapade(
-      id: widget.escapade?.id ??
+      id:
+          widget.escapade?.id ??
           DateTime.now().microsecondsSinceEpoch.toString(),
       plage: plage,
       date: date!.toIso8601String(),
@@ -118,9 +113,7 @@ class _EscapadeFormPageState extends State<EscapadeFormPage> {
       });
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Erreur lors de l'enregistrement."),
-        ),
+        const SnackBar(content: Text("Erreur lors de l'enregistrement.")),
       );
     }
   }
@@ -133,10 +126,7 @@ class _EscapadeFormPageState extends State<EscapadeFormPage> {
     return '${date!.day}/${date!.month}/${date!.year}';
   }
 
-  InputDecoration decoration(
-    String texte,
-    IconData icone,
-  ) {
+  InputDecoration decoration(String texte, IconData icone) {
     return InputDecoration(
       labelText: texte,
       prefixIcon: Icon(icone, color: turquoise),
@@ -157,18 +147,14 @@ class _EscapadeFormPageState extends State<EscapadeFormPage> {
         backgroundColor: fond,
         foregroundColor: bleu,
         title: Text(
-          widget.escapade == null
-              ? 'Nouvelle escapade'
-              : "Modifier l'escapade",
+          widget.escapade == null ? 'Nouvelle escapade' : "Modifier l'escapade",
         ),
       ),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: 500,
-            ),
+            constraints: const BoxConstraints(maxWidth: 500),
             child: Form(
               key: _formKey,
               child: Column(
@@ -200,9 +186,7 @@ class _EscapadeFormPageState extends State<EscapadeFormPage> {
                   const Text(
                     'Préparez votre prochaine aventure à Jijel.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Color(0xFF64748B),
-                    ),
+                    style: TextStyle(color: Color(0xFF64748B)),
                   ),
 
                   const SizedBox(height: 25),
@@ -214,8 +198,7 @@ class _EscapadeFormPageState extends State<EscapadeFormPage> {
                       borderRadius: BorderRadius.circular(25),
                     ),
                     child: Column(
-                      crossAxisAlignment:
-                          CrossAxisAlignment.stretch,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         DropdownButtonFormField<String>(
                           initialValue: plage,
@@ -250,9 +233,7 @@ class _EscapadeFormPageState extends State<EscapadeFormPage> {
 
                         OutlinedButton.icon(
                           onPressed: choisirDate,
-                          icon: const Icon(
-                            Icons.calendar_today,
-                          ),
+                          icon: const Icon(Icons.calendar_today),
                           label: Text(afficherDate()),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: turquoise,
@@ -270,8 +251,7 @@ class _EscapadeFormPageState extends State<EscapadeFormPage> {
                             Icons.people_outline,
                           ),
                           validator: (value) {
-                            final nombre =
-                                int.tryParse(value ?? '');
+                            final nombre = int.tryParse(value ?? '');
 
                             if (nombre == null || nombre < 1) {
                               return 'Entrez un nombre valide.';
@@ -295,9 +275,7 @@ class _EscapadeFormPageState extends State<EscapadeFormPage> {
                         const SizedBox(height: 25),
 
                         ElevatedButton.icon(
-                          onPressed: enregistrement
-                              ? null
-                              : enregistrer,
+                          onPressed: enregistrement ? null : enregistrer,
                           icon: const Icon(Icons.save_outlined),
                           label: Text(
                             enregistrement
@@ -309,8 +287,7 @@ class _EscapadeFormPageState extends State<EscapadeFormPage> {
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.all(18),
                             shape: RoundedRectangleBorder(
-                              borderRadius:
-                                  BorderRadius.circular(15),
+                              borderRadius: BorderRadius.circular(15),
                             ),
                           ),
                         ),

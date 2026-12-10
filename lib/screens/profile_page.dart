@@ -45,8 +45,7 @@ class _ProfilePageState extends State<ProfilePage> {
       final profil = await _service.getProfile();
       final compte = await _authService.getAccount();
 
-      final escapades =
-          await EscapadeService().getEscapades();
+      final escapades = await EscapadeService().getEscapades();
 
       if (!mounted) return;
 
@@ -56,8 +55,7 @@ class _ProfilePageState extends State<ProfilePage> {
         _emailController.text = compte?.email ?? profil.email;
         _telephoneController.text = profil.telephone;
 
-        nombreFavoris =
-            FavoritesService.favorites.value.length;
+        nombreFavoris = FavoritesService.favorites.value.length;
 
         nombreEscapades = escapades.length;
 
@@ -104,9 +102,7 @@ class _ProfilePageState extends State<ProfilePage> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           backgroundColor: AppTheme.secondary,
-          content: Text(
-            'Profil enregistré avec succès !',
-          ),
+          content: Text('Profil enregistré avec succès !'),
         ),
       );
     } catch (e) {
@@ -117,11 +113,7 @@ class _ProfilePageState extends State<ProfilePage> {
       });
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            "Erreur lors de l'enregistrement.",
-          ),
-        ),
+        const SnackBar(content: Text("Erreur lors de l'enregistrement.")),
       );
     }
   }
@@ -139,11 +131,7 @@ class _ProfilePageState extends State<ProfilePage> {
             borderRadius: BorderRadius.circular(24),
           ),
 
-          icon: const Icon(
-            Icons.logout,
-            color: Colors.red,
-            size: 40,
-          ),
+          icon: const Icon(Icons.logout, color: Colors.red, size: 40),
 
           title: const Text(
             'Déconnexion',
@@ -202,9 +190,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
       Navigator.pushAndRemoveUntil(
         context,
-        MaterialPageRoute(
-          builder: (context) => const LoginPage(),
-        ),
+        MaterialPageRoute(builder: (context) => const LoginPage()),
         (route) => false,
       );
     } catch (e) {
@@ -215,11 +201,7 @@ class _ProfilePageState extends State<ProfilePage> {
       });
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Erreur lors de la déconnexion.',
-          ),
-        ),
+        const SnackBar(content: Text('Erreur lors de la déconnexion.')),
       );
     }
   }
@@ -234,16 +216,10 @@ class _ProfilePageState extends State<ProfilePage> {
     super.dispose();
   }
 
-  InputDecoration decoration(
-    String label,
-    IconData icon,
-  ) {
+  InputDecoration decoration(String label, IconData icon) {
     return InputDecoration(
       labelText: label,
-      prefixIcon: Icon(
-        icon,
-        color: AppTheme.secondary,
-      ),
+      prefixIcon: Icon(icon, color: AppTheme.secondary),
       filled: true,
       fillColor: AppTheme.background,
       border: OutlineInputBorder(
@@ -253,11 +229,7 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
-  Widget statistique(
-    IconData icon,
-    String titre,
-    int nombre,
-  ) {
+  Widget statistique(IconData icon, String titre, int nombre) {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.all(20),
@@ -269,11 +241,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
         child: Column(
           children: [
-            Icon(
-              icon,
-              color: AppTheme.secondary,
-              size: 30,
-            ),
+            Icon(icon, color: AppTheme.secondary, size: 30),
 
             const SizedBox(height: 10),
 
@@ -288,12 +256,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
             const SizedBox(height: 5),
 
-            Text(
-              titre,
-              style: const TextStyle(
-                color: AppTheme.textSecondary,
-              ),
-            ),
+            Text(titre, style: const TextStyle(color: AppTheme.textSecondary)),
           ],
         ),
       ),
@@ -302,9 +265,8 @@ class _ProfilePageState extends State<ProfilePage> {
 
   @override
   Widget build(BuildContext context) {
-    final nomComplet =
-        '${_prenomController.text} ${_nomController.text}'
-            .trim();
+    final nomComplet = '${_prenomController.text} ${_nomController.text}'
+        .trim();
 
     return Scaffold(
       backgroundColor: AppTheme.background,
@@ -316,196 +278,183 @@ class _ProfilePageState extends State<ProfilePage> {
       ),
 
       body: chargement
-          ? const Center(
-              child: CircularProgressIndicator(),
-            )
+          ? const Center(child: CircularProgressIndicator())
           : erreur
-              ? Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      TextButton(
-                        onPressed: chargerProfil,
-                        child: const Text('Réessayer'),
-                      ),
-                      TextButton(
-                        onPressed: deconnexion
-                            ? null
-                            : seDeconnecter,
-                        child: const Text('Se déconnecter'),
-                      ),
-                    ],
+          ? Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextButton(
+                    onPressed: chargerProfil,
+                    child: const Text('Réessayer'),
                   ),
-                )
-              : Center(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(24),
+                  TextButton(
+                    onPressed: deconnexion ? null : seDeconnecter,
+                    child: const Text('Se déconnecter'),
+                  ),
+                ],
+              ),
+            )
+          : Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
 
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxWidth: 500,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 500),
+
+                  child: Column(
+                    children: [
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(30),
+
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(25),
+
+                          gradient: const LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [AppTheme.primary, AppTheme.secondary],
+                          ),
+                        ),
+
+                        child: Column(
+                          children: [
+                            const CircleAvatar(
+                              radius: 45,
+                              backgroundColor: Colors.white,
+
+                              child: Icon(
+                                Icons.person_outline,
+                                size: 50,
+                                color: AppTheme.primary,
+                              ),
+                            ),
+
+                            const SizedBox(height: 15),
+
+                            Text(
+                              nomComplet.isEmpty
+                                  ? 'Bienvenue, voyageur !'
+                                  : nomComplet,
+
+                              textAlign: TextAlign.center,
+
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 25,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+
+                            const SizedBox(height: 8),
+
+                            const Text(
+                              'Explorateur de Jijel',
+                              style: TextStyle(
+                                color: Colors.white70,
+                                fontSize: 15,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
 
-                      child: Column(
+                      const SizedBox(height: 20),
+
+                      Row(
                         children: [
-                          Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.all(30),
-
-                            decoration: BoxDecoration(
-                              borderRadius:
-                                  BorderRadius.circular(25),
-
-                              gradient: const LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [
-                                  AppTheme.primary,
-                                  AppTheme.secondary,
-                                ],
-                              ),
-                            ),
-
-                            child: Column(
-                              children: [
-                                const CircleAvatar(
-                                  radius: 45,
-                                  backgroundColor: Colors.white,
-
-                                  child: Icon(
-                                    Icons.person_outline,
-                                    size: 50,
-                                    color: AppTheme.primary,
-                                  ),
-                                ),
-
-                                const SizedBox(height: 15),
-
-                                Text(
-                                  nomComplet.isEmpty
-                                      ? 'Bienvenue, voyageur !'
-                                      : nomComplet,
-
-                                  textAlign: TextAlign.center,
-
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 25,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-
-                                const SizedBox(height: 8),
-
-                                const Text(
-                                  'Explorateur de Jijel',
-                                  style: TextStyle(
-                                    color: Colors.white70,
-                                    fontSize: 15,
-                                  ),
-                                ),
-                              ],
-                            ),
+                          statistique(
+                            Icons.favorite_border,
+                            'Favoris',
+                            nombreFavoris,
                           ),
 
-                          const SizedBox(height: 20),
+                          const SizedBox(width: 15),
 
-                          Row(
+                          statistique(
+                            Icons.calendar_month_outlined,
+                            'Escapades',
+                            nombreEscapades,
+                          ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 25),
+
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(24),
+
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(25),
+                        ),
+
+                        child: Form(
+                          key: _formKey,
+
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+
                             children: [
-                              statistique(
-                                Icons.favorite_border,
-                                'Favoris',
-                                nombreFavoris,
+                              const Text(
+                                'Informations personnelles',
+
+                                style: TextStyle(
+                                  fontSize: 21,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppTheme.primary,
+                                ),
                               ),
 
-                              const SizedBox(width: 15),
+                              const SizedBox(height: 25),
 
-                              statistique(
-                                Icons.calendar_month_outlined,
-                                'Escapades',
-                                nombreEscapades,
+                              TextFormField(
+                                controller: _prenomController,
+
+                                decoration: decoration(
+                                  'Prénom',
+                                  Icons.person_outline,
+                                ),
+
+                                validator: (value) {
+                                  if (value == null || value.trim().isEmpty) {
+                                    return 'Entrez votre prénom.';
+                                  }
+
+                                  return null;
+                                },
                               ),
-                            ],
-                          ),
 
-                          const SizedBox(height: 25),
+                              const SizedBox(height: 18),
 
-                          Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.all(24),
+                              TextFormField(
+                                controller: _nomController,
 
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius:
-                                  BorderRadius.circular(25),
-                            ),
+                                decoration: decoration(
+                                  'Nom',
+                                  Icons.badge_outlined,
+                                ),
 
-                            child: Form(
-                              key: _formKey,
+                                validator: (value) {
+                                  if (value == null || value.trim().isEmpty) {
+                                    return 'Entrez votre nom.';
+                                  }
 
-                              child: Column(
-                                crossAxisAlignment:
-                                    CrossAxisAlignment.stretch,
+                                  return null;
+                                },
+                              ),
 
-                                children: [
-                                  const Text(
-                                    'Informations personnelles',
+                              const SizedBox(height: 18),
 
-                                    style: TextStyle(
-                                      fontSize: 21,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppTheme.primary,
-                                    ),
-                                  ),
+                              TextFormField(
+                                controller: _emailController,
 
-                                  const SizedBox(height: 25),
+                                readOnly: true,
 
-                                  TextFormField(
-                                    controller: _prenomController,
-
-                                    decoration: decoration(
-                                      'Prénom',
-                                      Icons.person_outline,
-                                    ),
-
-                                    validator: (value) {
-                                      if (value == null ||
-                                          value.trim().isEmpty) {
-                                        return 'Entrez votre prénom.';
-                                      }
-
-                                      return null;
-                                    },
-                                  ),
-
-                                  const SizedBox(height: 18),
-
-                                  TextFormField(
-                                    controller: _nomController,
-
-                                    decoration: decoration(
-                                      'Nom',
-                                      Icons.badge_outlined,
-                                    ),
-
-                                    validator: (value) {
-                                      if (value == null ||
-                                          value.trim().isEmpty) {
-                                        return 'Entrez votre nom.';
-                                      }
-
-                                      return null;
-                                    },
-                                  ),
-
-                                  const SizedBox(height: 18),
-
-                                  TextFormField(
-                                    controller: _emailController,
-
-                                    readOnly: true,
-
-                                    decoration: decoration(
+                                decoration:
+                                    decoration(
                                       'Adresse courriel',
                                       Icons.email_outlined,
                                     ).copyWith(
@@ -513,177 +462,160 @@ class _ProfilePageState extends State<ProfilePage> {
                                         Icons.lock_outline,
                                       ),
                                     ),
+                              ),
+
+                              const SizedBox(height: 8),
+
+                              const Text(
+                                'Le courriel est associé à votre compte.',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: AppTheme.textSecondary,
+                                ),
+                              ),
+
+                              const SizedBox(height: 18),
+
+                              TextFormField(
+                                controller: _telephoneController,
+
+                                keyboardType: TextInputType.phone,
+
+                                decoration: decoration(
+                                  'Téléphone',
+                                  Icons.phone_outlined,
+                                ),
+                              ),
+
+                              const SizedBox(height: 25),
+
+                              SizedBox(
+                                height: 55,
+
+                                child: ElevatedButton.icon(
+                                  onPressed: enregistrement || deconnexion
+                                      ? null
+                                      : enregistrerProfil,
+
+                                  icon: const Icon(Icons.save_outlined),
+
+                                  label: Text(
+                                    enregistrement
+                                        ? 'Enregistrement...'
+                                        : 'Enregistrer mon profil',
                                   ),
 
-                                  const SizedBox(height: 8),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: AppTheme.primary,
 
-                                  const Text(
-                                    'Le courriel est associé à votre compte.',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: AppTheme.textSecondary,
+                                    foregroundColor: Colors.white,
+
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(15),
                                     ),
                                   ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
 
-                                  const SizedBox(height: 18),
+                      const SizedBox(height: 25),
 
-                                  TextFormField(
-                                    controller: _telephoneController,
+                      // SECTION DECONNEXION
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(24),
 
-                                    keyboardType: TextInputType.phone,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(25),
+                        ),
 
-                                    decoration: decoration(
-                                      'Téléphone',
-                                      Icons.phone_outlined,
-                                    ),
-                                  ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
 
-                                  const SizedBox(height: 25),
+                          children: [
+                            const Text(
+                              'Gestion du compte',
 
-                                  SizedBox(
-                                    height: 55,
-
-                                    child: ElevatedButton.icon(
-                                      onPressed:
-                                          enregistrement || deconnexion
-                                              ? null
-                                              : enregistrerProfil,
-
-                                      icon: const Icon(
-                                        Icons.save_outlined,
-                                      ),
-
-                                      label: Text(
-                                        enregistrement
-                                            ? 'Enregistrement...'
-                                            : 'Enregistrer mon profil',
-                                      ),
-
-                                      style:
-                                          ElevatedButton.styleFrom(
-                                        backgroundColor:
-                                            AppTheme.primary,
-
-                                        foregroundColor:
-                                            Colors.white,
-
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(15),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
+                              style: TextStyle(
+                                fontSize: 21,
+                                fontWeight: FontWeight.bold,
+                                color: AppTheme.primary,
                               ),
                             ),
-                          ),
 
-                          const SizedBox(height: 25),
+                            const SizedBox(height: 10),
 
-                          // SECTION DECONNEXION
+                            const Text(
+                              'Vous pouvez fermer votre session '
+                              'à tout moment.',
 
-                          Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.all(24),
-
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius:
-                                  BorderRadius.circular(25),
+                              style: TextStyle(
+                                color: AppTheme.textSecondary,
+                                fontSize: 14,
+                              ),
                             ),
 
-                            child: Column(
-                              crossAxisAlignment:
-                                  CrossAxisAlignment.stretch,
+                            const SizedBox(height: 20),
 
-                              children: [
-                                const Text(
-                                  'Gestion du compte',
+                            SizedBox(
+                              height: 55,
 
-                                  style: TextStyle(
-                                    fontSize: 21,
+                              child: OutlinedButton.icon(
+                                onPressed: deconnexion || enregistrement
+                                    ? null
+                                    : seDeconnecter,
+
+                                icon: const Icon(Icons.logout),
+
+                                label: Text(
+                                  deconnexion
+                                      ? 'Déconnexion...'
+                                      : 'Se déconnecter',
+
+                                  style: const TextStyle(
+                                    fontSize: 16,
                                     fontWeight: FontWeight.bold,
-                                    color: AppTheme.primary,
                                   ),
                                 ),
 
-                                const SizedBox(height: 10),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: Colors.red,
 
-                                const Text(
-                                  'Vous pouvez fermer votre session '
-                                  'à tout moment.',
+                                  backgroundColor: const Color(0xFFFFF1F2),
 
-                                  style: TextStyle(
-                                    color: AppTheme.textSecondary,
-                                    fontSize: 14,
+                                  side: const BorderSide(color: Colors.red),
+
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(15),
                                   ),
                                 ),
-
-                                const SizedBox(height: 20),
-
-                                SizedBox(
-                                  height: 55,
-
-                                  child: OutlinedButton.icon(
-                                    onPressed:
-                                        deconnexion || enregistrement
-                                            ? null
-                                            : seDeconnecter,
-
-                                    icon: const Icon(
-                                      Icons.logout,
-                                    ),
-
-                                    label: Text(
-                                      deconnexion
-                                          ? 'Déconnexion...'
-                                          : 'Se déconnecter',
-
-                                      style: const TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-
-                                    style: OutlinedButton.styleFrom(
-                                      foregroundColor: Colors.red,
-
-                                      backgroundColor:
-                                          const Color(0xFFFFF1F2),
-
-                                      side: const BorderSide(
-                                        color: Colors.red,
-                                      ),
-
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                            BorderRadius.circular(15),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
+                              ),
                             ),
-                          ),
-
-                          const SizedBox(height: 25),
-
-                          const Text(
-                            'Jijel Évasion • Version 1.0.0',
-
-                            style: TextStyle(
-                              color: AppTheme.textSecondary,
-                              fontSize: 13,
-                            ),
-                          ),
-
-                          const SizedBox(height: 15),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
+
+                      const SizedBox(height: 25),
+
+                      const Text(
+                        'Jijel Évasion • Version 1.0.0',
+
+                        style: TextStyle(
+                          color: AppTheme.textSecondary,
+                          fontSize: 13,
+                        ),
+                      ),
+
+                      const SizedBox(height: 15),
+                    ],
                   ),
                 ),
+              ),
+            ),
     );
   }
 }
