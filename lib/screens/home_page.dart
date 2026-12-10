@@ -3,6 +3,7 @@ import '../theme/app_theme.dart';
 import 'beaches_page.dart';
 import 'favorites_page.dart';
 import 'escapades_page.dart';
+import 'profile_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -18,6 +19,15 @@ class _HomePageState extends State<HomePage> {
     setState(() {
       selectedIndex = index;
     });
+  }
+
+  void ouvrirProfil() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const ProfilePage(),
+      ),
+    );
   }
 
   @override
@@ -51,7 +61,8 @@ class _HomePageState extends State<HomePage> {
                   SizedBox(width: 10),
 
                   Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment:
+                        CrossAxisAlignment.start,
                     children: [
                       Text(
                         'Jijel Évasion',
@@ -76,15 +87,8 @@ class _HomePageState extends State<HomePage> {
 
               actions: [
                 IconButton(
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          'Profil : bientôt disponible',
-                        ),
-                      ),
-                    );
-                  },
+                  tooltip: 'Mon profil',
+                  onPressed: ouvrirProfil,
                   icon: const CircleAvatar(
                     backgroundColor: AppTheme.lightTurquoise,
                     child: Icon(
@@ -145,7 +149,10 @@ class _HomePageState extends State<HomePage> {
       padding: const EdgeInsets.all(24),
       child: Center(
         child: Container(
-          constraints: const BoxConstraints(maxWidth: 500),
+          constraints: const BoxConstraints(
+            maxWidth: 500,
+          ),
+
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -189,7 +196,9 @@ class _HomePageState extends State<HomePage> {
                           end: Alignment.bottomCenter,
                           colors: [
                             Colors.transparent,
-                            Colors.black.withValues(alpha: 0.75),
+                            Colors.black.withValues(
+                              alpha: 0.75,
+                            ),
                           ],
                         ),
                       ),
@@ -200,7 +209,8 @@ class _HomePageState extends State<HomePage> {
                       left: 24,
                       right: 24,
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment:
+                            CrossAxisAlignment.start,
                         children: [
                           Row(
                             children: [
@@ -330,6 +340,37 @@ class _HomePageState extends State<HomePage> {
 
                   label: const Text(
                     'Mes escapades',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              SizedBox(
+                width: double.infinity,
+                height: 55,
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: AppTheme.secondary,
+                    side: const BorderSide(
+                      color: AppTheme.secondary,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+
+                  onPressed: ouvrirProfil,
+
+                  icon: const Icon(Icons.person_outline),
+
+                  label: const Text(
+                    'Mon profil',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
