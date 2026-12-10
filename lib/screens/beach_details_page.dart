@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
+import '../models/beach.dart';
+import '../services/favorites_service.dart';
 import '../theme/app_theme.dart';
 
 class BeachDetailsPage extends StatelessWidget {
-  final String name;
-  final String image;
-  final String description;
+  final Beach beach;
 
   const BeachDetailsPage({
     super.key,
-    required this.name,
-    required this.image,
-    required this.description,
+    required this.beach,
   });
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppTheme.background,
+
       appBar: AppBar(
         backgroundColor: AppTheme.background,
         foregroundColor: AppTheme.primary,
@@ -39,9 +39,10 @@ class BeachDetailsPage extends StatelessWidget {
           ],
         ),
       ),
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Center(
           child: Container(
             constraints: const BoxConstraints(maxWidth: 500),
             child: Column(
@@ -50,7 +51,7 @@ class BeachDetailsPage extends StatelessWidget {
                 ClipRRect(
                   borderRadius: BorderRadius.circular(24),
                   child: Image.asset(
-                    image,
+                    beach.image,
                     width: double.infinity,
                     height: 250,
                     fit: BoxFit.cover,
@@ -63,7 +64,7 @@ class BeachDetailsPage extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        name,
+                        beach.name,
                         style: const TextStyle(
                           fontSize: 30,
                           fontWeight: FontWeight.bold,
@@ -73,10 +74,7 @@ class BeachDetailsPage extends StatelessWidget {
                     ),
 
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
+                      padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
                         color: AppTheme.lightTurquoise,
                         borderRadius: BorderRadius.circular(20),
@@ -101,10 +99,12 @@ class BeachDetailsPage extends StatelessWidget {
                       color: AppTheme.secondary,
                     ),
                     SizedBox(width: 8),
-                    Text(
-                      'Région de Jijel, Algérie',
-                      style: TextStyle(
-                        color: AppTheme.textSecondary,
+                    Expanded(
+                      child: Text(
+                        'Région de Jijel, Algérie',
+                        style: TextStyle(
+                          color: AppTheme.textSecondary,
+                        ),
                       ),
                     ),
                   ],
@@ -113,7 +113,7 @@ class BeachDetailsPage extends StatelessWidget {
                 const SizedBox(height: 16),
 
                 Text(
-                  description,
+                  beach.description,
                   style: const TextStyle(
                     fontSize: 16,
                     height: 1.6,
@@ -153,7 +153,8 @@ class BeachDetailsPage extends StatelessWidget {
 
                       conseil(
                         Icons.waves,
-                        'Vérifiez les conditions de mer avant de vous baigner.',
+                        'Vérifiez les conditions de mer '
+                        'avant de vous baigner.',
                       ),
 
                       const SizedBox(height: 12),
@@ -168,35 +169,60 @@ class BeachDetailsPage extends StatelessWidget {
 
                 const SizedBox(height: 24),
 
-                SizedBox(
-                  width: double.infinity,
-                  height: 55,
-                  child: ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.primary,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                    onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Gestion des favoris bientôt disponible',
+                ValueListenableBuilder<List<String>>(
+                  valueListenable: FavoritesService.favorites,
+                  builder: (context, favorites, child) {
+                    final isFavorite =
+                        FavoritesService.isFavorite(beach);
+
+                    return SizedBox(
+                      width: double.infinity,
+                      height: 55,
+                      child: ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: isFavorite
+                              ? AppTheme.secondary
+                              : AppTheme.primary,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
                           ),
                         ),
-                      );
-                    },
-                    icon: const Icon(Icons.favorite_border),
-                    label: const Text(
-                      'Ajouter aux favoris',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
+
+                        onPressed: () async {
+                          await FavoritesService.toggleFavorite(beach);
+
+                          if (!context.mounted) return;
+
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                isFavorite
+                                    ? '${beach.name} retirée des favoris'
+                                    : '${beach.name} ajoutée aux favoris',
+                              ),
+                            ),
+                          );
+                        },
+
+                        icon: Icon(
+                          isFavorite
+                              ? Icons.favorite
+                              : Icons.favorite_border,
+                        ),
+
+                        label: Text(
+                          isFavorite
+                              ? 'Retirer des favoris'
+                              : 'Ajouter aux favoris',
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
+                    );
+                  },
                 ),
 
                 const SizedBox(height: 12),

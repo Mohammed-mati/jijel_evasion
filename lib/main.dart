@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 import 'theme/app_theme.dart';
 import 'screens/home_page.dart';
+import 'services/favorites_service.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await FavoritesService.loadFavorites();
+
   runApp(const MyApp());
 }
 
