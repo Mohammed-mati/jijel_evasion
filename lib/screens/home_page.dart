@@ -1,3 +1,4 @@
+import 'share_page.dart';
 import 'ratings_page.dart';
 import 'gallery_page.dart';
 import 'tourist_sites_page.dart';
@@ -474,6 +475,29 @@ class _HomePageState extends State<HomePage> {
                           MaterialPageRoute(
                             builder: (_) => const RatingsPage(),
                           ),
+                        );
+                      },
+                    ),
+                  ),
+                  Tooltip(
+                    message: 'Partager une destination',
+                    child: ListTile(
+                      leading: const Icon(
+                        Icons.share_rounded,
+                        color: AppTheme.gold,
+                      ),
+                      title: menuReduit
+                          ? null
+                          : const Text(
+                              'Partager',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(color: Colors.white70),
+                            ),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => const SharePage()),
                         );
                       },
                     ),
