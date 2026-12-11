@@ -13,471 +13,767 @@ class BeachesPage extends StatefulWidget {
 }
 
 class _BeachesPageState extends State<BeachesPage> {
-  final TextEditingController searchController = TextEditingController();
+  final TextEditingController rechercheController = TextEditingController();
 
   String recherche = '';
+  String categorie = 'Toutes';
+  String tri = 'Par défaut';
+
+  final List<String> categories = [
+    'Toutes',
+    'Centre',
+    'Est',
+    'Ouest',
+    'Favoris',
+  ];
+
+  final Map<String, String> secteurs = {
+    'Plage Rouge': 'Ouest',
+    'Kotama': 'Centre',
+    'Les Aftis': 'Ouest',
+    'Grand Phare': 'Centre',
+    'La Crique': 'Centre',
+    'Beni Belaïd': 'Est',
+    'El Kennar': 'Est',
+    'Tassoust': 'Est',
+    'Bazoul': 'Est',
+    'Sidi Abdelaziz': 'Est',
+    "Oued Z'hor": 'Est',
+    'Ziama Mansouriah': 'Ouest',
+    'El Aouana': 'Ouest',
+    'Ouled Bounar': 'Centre',
+    'Rocher Noir': 'Ouest',
+  };
 
   @override
   void dispose() {
-    searchController.dispose();
+    rechercheController.dispose();
     super.dispose();
+  }
+
+  String normaliser(String texte) {
+    return texte
+        .toLowerCase()
+        .replaceAll(RegExp('[éèêë]'), 'e')
+        .replaceAll(RegExp('[àâä]'), 'a')
+        .replaceAll(RegExp('[îï]'), 'i')
+        .replaceAll(RegExp('[ôö]'), 'o')
+        .replaceAll(RegExp('[ùûü]'), 'u')
+        .replaceAll('ç', 'c');
+  }
+
+  List<Beach> filtrerPlages() {
+    final mot = normaliser(recherche.trim());
+
+    final resultat = beaches.where((plage) {
+      final texte = normaliser(
+        '${plage.name} ${plage.subtitle} ${plage.description}',
+      );
+
+      final correspondRecherche = texte.contains(mot);
+
+      bool correspondCategorie = true;
+
+      if (categorie == 'Favoris') {
+        correspondCategorie = FavoritesService.isFavorite(plage);
+      } else if (categorie != 'Toutes') {
+        correspondCategorie = secteurs[plage.name] == categorie;
+      }
+
+      return correspondRecherche && correspondCategorie;
+    }).toList();
+
+    if (tri == 'A - Z') {
+      resultat.sort((a, b) => normaliser(a.name).compareTo(normaliser(b.name)));
+    }
+
+    if (tri == 'Z - A') {
+      resultat.sort((a, b) => normaliser(b.name).compareTo(normaliser(a.name)));
+    }
+
+    return resultat;
+  }
+
+  void reinitialiser() {
+    rechercheController.clear();
+
+    setState(() {
+      recherche = '';
+      categorie = 'Toutes';
+      tri = 'Par défaut';
+    });
+  }
+
+  void ouvrirDetails(Beach plage) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => BeachDetailsPage(beach: plage)),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final plagesFiltrees = beaches.where((beach) {
-      final texte = recherche.toLowerCase().trim();
+    return ValueListenableBuilder<List<String>>(
+      valueListenable: FavoritesService.favorites,
 
-      return beach.name.toLowerCase().contains(texte) ||
-          beach.subtitle.toLowerCase().contains(texte);
-    }).toList();
+      builder: (context, favoris, child) {
+        final plages = filtrerPlages();
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(22),
 
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 600),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1500),
 
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
 
-            children: [
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(24),
+                children: [
+                  entetePremium(),
 
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(26),
+                  const SizedBox(height: 25),
 
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [AppTheme.primary, AppTheme.secondary],
+                  barreRecherche(),
+
+                  const SizedBox(height: 20),
+
+                  filtresCategories(),
+
+                  const SizedBox(height: 25),
+
+                  barreResultats(plages.length),
+
+                  const SizedBox(height: 20),
+
+                  if (plages.isEmpty) aucunResultat() else grillePlages(plages),
+
+                  const SizedBox(height: 35),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget entetePremium() {
+    return Container(
+      width: double.infinity,
+      constraints: const BoxConstraints(minHeight: 260),
+
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(30),
+        boxShadow: AppTheme.premiumShadow,
+      ),
+
+      clipBehavior: Clip.antiAlias,
+
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/jijel.jpg',
+              fit: BoxFit.cover,
+
+              errorBuilder: (_, error, stackTrace) {
+                return Container(
+                  decoration: const BoxDecoration(
+                    gradient: AppTheme.premiumGradient,
                   ),
+                );
+              },
+            ),
+          ),
 
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppTheme.primary.withValues(alpha: 0.20),
-                      blurRadius: 20,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
-                ),
-
-                child: const Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-
-                  children: [
-                    Icon(Icons.beach_access, color: Colors.white, size: 38),
-
-                    SizedBox(height: 15),
-
-                    Text(
-                      'Explorez Jijel',
-                      style: TextStyle(
-                        fontSize: 30,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                    ),
-
-                    SizedBox(height: 8),
-
-                    Text(
-                      'Découvrez les plus belles plages '
-                      'du littoral méditerranéen.',
-                      style: TextStyle(
-                        color: Colors.white70,
-                        fontSize: 15,
-                        height: 1.5,
-                      ),
-                    ),
-                  ],
+          Positioned.fill(
+            child: Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Color(0xEE0B1F3A), Color(0x88008F83)],
                 ),
               ),
+            ),
+          ),
 
-              const SizedBox(height: 25),
+          Padding(
+            padding: const EdgeInsets.all(30),
 
-              Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
 
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.04),
-                      blurRadius: 15,
-                      offset: const Offset(0, 5),
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 15,
+                    vertical: 8,
+                  ),
+
+                  decoration: BoxDecoration(
+                    color: AppTheme.gold,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+
+                  child: const Text(
+                    'DESTINATIONS PREMIUM',
+                    style: TextStyle(
+                      color: AppTheme.primary,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
                     ),
-                  ],
+                  ),
                 ),
 
-                child: TextField(
-                  controller: searchController,
+                const SizedBox(height: 20),
 
-                  onChanged: (value) {
+                const Text(
+                  'Explorez les plages de Jijel',
+
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 35,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                const SizedBox(height: 12),
+
+                const Text(
+                  'Découvrez le littoral méditerranéen et trouvez votre prochaine destination.',
+
+                  style: TextStyle(color: Colors.white70, fontSize: 17),
+                ),
+
+                const SizedBox(height: 20),
+
+                Text(
+                  '${beaches.length} destinations à découvrir',
+
+                  style: const TextStyle(
+                    color: AppTheme.gold,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 17,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget barreRecherche() {
+    final colors = Theme.of(context).colorScheme;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(22),
+
+        border: Border.all(color: colors.outlineVariant),
+      ),
+
+      child: TextField(
+        controller: rechercheController,
+
+        onChanged: (valeur) {
+          setState(() {
+            recherche = valeur;
+          });
+        },
+
+        decoration: InputDecoration(
+          hintText: 'Rechercher une plage...',
+
+          prefixIcon: const Icon(
+            Icons.search_rounded,
+            color: AppTheme.turquoise,
+            size: 28,
+          ),
+
+          suffixIcon: recherche.isNotEmpty
+              ? IconButton(
+                  icon: const Icon(Icons.close_rounded),
+
+                  onPressed: () {
+                    rechercheController.clear();
+
                     setState(() {
-                      recherche = value;
+                      recherche = '';
                     });
                   },
+                )
+              : null,
 
-                  decoration: InputDecoration(
-                    hintText: 'Rechercher une plage...',
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
 
-                    prefixIcon: const Icon(
-                      Icons.search,
-                      color: AppTheme.secondary,
-                    ),
-
-                    suffixIcon: recherche.isNotEmpty
-                        ? IconButton(
-                            onPressed: () {
-                              searchController.clear();
-
-                              setState(() {
-                                recherche = '';
-                              });
-                            },
-                            icon: const Icon(Icons.close),
-                          )
-                        : null,
-
-                    filled: true,
-                    fillColor: Colors.white,
-
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(18),
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 25),
-
-              const Text(
-                'Les plages de Jijel',
-                style: TextStyle(
-                  fontSize: 25,
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.primary,
-                ),
-              ),
-
-              const SizedBox(height: 8),
-
-              Text(
-                '${plagesFiltrees.length} plage(s) à découvrir',
-                style: const TextStyle(
-                  color: AppTheme.textSecondary,
-                  fontSize: 14,
-                ),
-              ),
-
-              const SizedBox(height: 20),
-
-              if (plagesFiltrees.isEmpty)
-                Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(35),
-
-                    child: Column(
-                      children: [
-                        Icon(
-                          Icons.search_off,
-                          size: 70,
-                          color: AppTheme.secondary.withValues(alpha: 0.5),
-                        ),
-
-                        const SizedBox(height: 15),
-
-                        const Text(
-                          'Aucune plage trouvée',
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.primary,
-                          ),
-                        ),
-
-                        const SizedBox(height: 8),
-
-                        const Text(
-                          'Essayez une autre recherche.',
-                          style: TextStyle(color: AppTheme.textSecondary),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-
-              ...plagesFiltrees.asMap().entries.map(
-                (entry) => Padding(
-                  key: ValueKey(entry.value.name),
-                  padding: const EdgeInsets.only(bottom: 22),
-
-                  child: TweenAnimationBuilder<double>(
-                    tween: Tween<double>(begin: 0, end: 1),
-
-                    duration: Duration(milliseconds: 400 + entry.key * 150),
-
-                    curve: Curves.easeOut,
-
-                    builder: (context, value, child) {
-                      return Opacity(
-                        opacity: value,
-
-                        child: Transform.translate(
-                          offset: Offset(0, 25 * (1 - value)),
-                          child: child,
-                        ),
-                      );
-                    },
-
-                    child: beachCard(context, entry.value),
-                  ),
-                ),
-              ),
-            ],
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 20,
+            vertical: 22,
           ),
         ),
       ),
     );
   }
 
-  Widget beachCard(BuildContext context, Beach beach) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(26),
+  IconData iconeCategorie(String valeur) {
+    switch (valeur) {
+      case 'Centre':
+        return Icons.location_city_rounded;
 
-        boxShadow: [
-          BoxShadow(
-            color: AppTheme.primary.withValues(alpha: 0.09),
-            blurRadius: 22,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
+      case 'Est':
+        return Icons.east_rounded;
 
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      case 'Ouest':
+        return Icons.west_rounded;
 
-        children: [
-          ClipRRect(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+      case 'Favoris':
+        return Icons.favorite_rounded;
 
-            child: Stack(
+      default:
+        return Icons.beach_access_rounded;
+    }
+  }
+
+  Widget filtresCategories() {
+    final colors = Theme.of(context).colorScheme;
+
+    return Wrap(
+      spacing: 12,
+      runSpacing: 12,
+
+      children: categories.map((element) {
+        final actif = categorie == element;
+
+        return InkWell(
+          borderRadius: BorderRadius.circular(25),
+
+          onTap: () {
+            setState(() {
+              categorie = element;
+            });
+          },
+
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 250),
+
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+
+            decoration: BoxDecoration(
+              gradient: actif ? AppTheme.turquoiseGradient : null,
+
+              color: actif ? null : colors.surface,
+
+              borderRadius: BorderRadius.circular(25),
+
+              border: Border.all(
+                color: actif ? AppTheme.turquoise : colors.outlineVariant,
+              ),
+            ),
+
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+
               children: [
-                Hero(
-                  tag: 'beach-${beach.name}',
+                Icon(
+                  iconeCategorie(element),
 
-                  child: Image.asset(
-                    beach.image,
-                    width: double.infinity,
-                    height: 230,
-                    fit: BoxFit.cover,
-                  ),
+                  color: actif ? Colors.white : AppTheme.turquoise,
+
+                  size: 20,
                 ),
 
-                Positioned.fill(
-                  child: IgnorePointer(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
+                const SizedBox(width: 8),
 
-                          colors: [
-                            Colors.transparent,
-                            Colors.black.withValues(alpha: 0.65),
-                          ],
+                Text(
+                  element,
+
+                  style: TextStyle(
+                    color: actif ? Colors.white : colors.onSurface,
+
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget barreResultats(int nombre) {
+    return Wrap(
+      spacing: 20,
+      runSpacing: 12,
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+
+      children: [
+        Text(
+          '$nombre destination${nombre > 1 ? 's' : ''}',
+
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurface,
+            fontSize: 23,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+
+        Row(
+          mainAxisSize: MainAxisSize.min,
+
+          children: [
+            const Icon(Icons.sort_rounded, color: AppTheme.turquoise),
+
+            const SizedBox(width: 8),
+
+            DropdownButton<String>(
+              value: tri,
+
+              items: ['Par défaut', 'A - Z', 'Z - A'].map((element) {
+                return DropdownMenuItem(value: element, child: Text(element));
+              }).toList(),
+
+              onChanged: (valeur) {
+                if (valeur == null) return;
+
+                setState(() {
+                  tri = valeur;
+                });
+              },
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget grillePlages(List<Beach> plages) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        int colonnes = 1;
+
+        if (constraints.maxWidth >= 1150) {
+          colonnes = 4;
+        } else if (constraints.maxWidth >= 850) {
+          colonnes = 3;
+        } else if (constraints.maxWidth >= 550) {
+          colonnes = 2;
+        }
+
+        const espace = 18.0;
+
+        final largeur =
+            (constraints.maxWidth - espace * (colonnes - 1)) / colonnes;
+
+        return Wrap(
+          spacing: espace,
+          runSpacing: espace,
+
+          children: plages.map((plage) {
+            return SizedBox(
+              key: ValueKey(plage.name),
+              width: largeur,
+              child: cartePlage(plage),
+            );
+          }).toList(),
+        );
+      },
+    );
+  }
+
+  Widget cartePlage(Beach plage) {
+    final colors = Theme.of(context).colorScheme;
+    final favori = FavoritesService.isFavorite(plage);
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 450),
+
+      builder: (context, valeur, child) {
+        return Opacity(
+          opacity: valeur,
+
+          child: Transform.translate(
+            offset: Offset(0, 20 * (1 - valeur)),
+            child: child,
+          ),
+        );
+      },
+
+      child: Container(
+        decoration: BoxDecoration(
+          color: colors.surface,
+          borderRadius: BorderRadius.circular(25),
+
+          border: Border.all(color: colors.outlineVariant),
+
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.08),
+              blurRadius: 20,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+
+        clipBehavior: Clip.antiAlias,
+
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+
+          children: [
+            SizedBox(
+              height: 230,
+              width: double.infinity,
+
+              child: Stack(
+                fit: StackFit.expand,
+
+                children: [
+                  Hero(
+                    tag: 'beach-${plage.name}',
+
+                    child: Image.asset(
+                      plage.image,
+                      fit: BoxFit.cover,
+
+                      errorBuilder: (_, error, stackTrace) {
+                        return Container(
+                          color: AppTheme.primary,
+
+                          child: const Center(
+                            child: Icon(
+                              Icons.image_not_supported,
+                              color: Colors.white70,
+                              size: 50,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+
+                        colors: [Colors.transparent, Colors.black87],
+                      ),
+                    ),
+                  ),
+
+                  Positioned(
+                    top: 15,
+                    left: 15,
+
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+
+                      decoration: BoxDecoration(
+                        color: AppTheme.primary.withValues(alpha: 0.85),
+
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+
+                      child: Text(
+                        secteurs[plage.name] ?? 'Jijel',
+
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
                     ),
                   ),
-                ),
 
-                Positioned(
-                  top: 15,
-                  left: 15,
+                  Positioned(
+                    top: 12,
+                    right: 12,
 
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
+                    child: Material(
+                      color: Colors.white,
+                      shape: const CircleBorder(),
 
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.94),
-
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-
-                      children: [
-                        Icon(
-                          Icons.location_on,
-                          color: AppTheme.secondary,
-                          size: 16,
-                        ),
-
-                        SizedBox(width: 5),
-
-                        Text(
-                          'Jijel, Algérie',
-                          style: TextStyle(
-                            color: AppTheme.primary,
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-
-                Positioned(
-                  top: 15,
-                  right: 15,
-
-                  child: ValueListenableBuilder<List<String>>(
-                    valueListenable: FavoritesService.favorites,
-
-                    builder: (context, favorites, child) {
-                      final isFavorite = FavoritesService.isFavorite(beach);
-
-                      return IconButton(
-                        tooltip: isFavorite
+                      child: IconButton(
+                        tooltip: favori
                             ? 'Retirer des favoris'
                             : 'Ajouter aux favoris',
 
-                        style: IconButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: isFavorite
-                              ? Colors.red
-                              : AppTheme.secondary,
-                        ),
+                        onPressed: () async {
+                          final messenger = ScaffoldMessenger.of(context);
+                          try {
+                            await FavoritesService.toggleFavorite(plage);
+                          } catch (_) {
+                            if (!mounted) return;
 
-                        onPressed: () {
-                          FavoritesService.toggleFavorite(beach);
+                            messenger.showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'Impossible de sauvegarder le favori.',
+                                ),
+                              ),
+                            );
+                          }
                         },
 
                         icon: AnimatedSwitcher(
                           duration: const Duration(milliseconds: 250),
 
-                          transitionBuilder: (child, animation) {
-                            return ScaleTransition(
-                              scale: animation,
-                              child: child,
-                            );
-                          },
-
                           child: Icon(
-                            isFavorite ? Icons.favorite : Icons.favorite_border,
+                            favori
+                                ? Icons.favorite_rounded
+                                : Icons.favorite_border_rounded,
 
-                            key: ValueKey(isFavorite),
+                            key: ValueKey(favori),
+
+                            color: favori ? Colors.red : AppTheme.primary,
                           ),
                         ),
-                      );
-                    },
+                      ),
+                    ),
                   ),
-                ),
 
-                Positioned(
-                  bottom: 18,
-                  left: 20,
-                  right: 20,
+                  Positioned(
+                    left: 18,
+                    right: 18,
+                    bottom: 18,
 
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Text(
+                      plage.name,
 
-                    children: [
-                      Text(
-                        beach.name,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 25,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
 
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 28,
-                          fontWeight: FontWeight.bold,
+            Padding(
+              padding: const EdgeInsets.all(18),
+
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+
+                children: [
+                  Text(
+                    plage.subtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+
+                    style: const TextStyle(
+                      color: AppTheme.turquoise,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+
+                  const SizedBox(height: 12),
+
+                  Text(
+                    plage.description,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+
+                    style: TextStyle(
+                      color: colors.onSurfaceVariant,
+                      height: 1.5,
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  SizedBox(
+                    width: double.infinity,
+
+                    child: ElevatedButton.icon(
+                      onPressed: () => ouvrirDetails(plage),
+
+                      icon: const Icon(Icons.explore_rounded),
+
+                      label: const Text('Découvrir la plage'),
+
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.secondary,
+                        foregroundColor: Colors.white,
+
+                        padding: const EdgeInsets.symmetric(vertical: 15),
+
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(15),
                         ),
                       ),
-
-                      const SizedBox(height: 5),
-
-                      const Text(
-                        'Visuel d’ambiance',
-                        style: TextStyle(color: Colors.white70, fontSize: 11),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget aucunResultat() {
+    final colors = Theme.of(context).colorScheme;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(40),
+
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(25),
+      ),
+
+      child: Column(
+        children: [
+          const Icon(
+            Icons.search_off_rounded,
+            size: 80,
+            color: AppTheme.turquoise,
+          ),
+
+          const SizedBox(height: 20),
+
+          Text(
+            'Aucune destination trouvée',
+
+            style: TextStyle(
+              color: colors.onSurface,
+              fontSize: 23,
+              fontWeight: FontWeight.bold,
             ),
           ),
 
-          Padding(
-            padding: const EdgeInsets.all(20),
+          const SizedBox(height: 12),
 
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          const Text(
+            'Essayez une autre recherche ou modifiez les filtres.',
+            textAlign: TextAlign.center,
+          ),
 
-              children: [
-                Row(
-                  children: [
-                    const Icon(Icons.waves, color: AppTheme.secondary),
+          const SizedBox(height: 25),
 
-                    const SizedBox(width: 10),
+          ElevatedButton.icon(
+            onPressed: reinitialiser,
 
-                    Expanded(
-                      child: Text(
-                        beach.subtitle,
+            icon: const Icon(Icons.refresh_rounded),
 
-                        style: const TextStyle(
-                          color: AppTheme.textSecondary,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 18),
-
-                SizedBox(
-                  width: double.infinity,
-                  height: 50,
-
-                  child: ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.primary,
-                      foregroundColor: Colors.white,
-
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(15),
-                      ),
-                    ),
-
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-
-                        MaterialPageRoute(
-                          builder: (context) => BeachDetailsPage(beach: beach),
-                        ),
-                      );
-                    },
-
-                    icon: const Icon(Icons.explore_outlined),
-
-                    label: const Text('Découvrir cette plage'),
-                  ),
-                ),
-              ],
-            ),
+            label: const Text('Réinitialiser les filtres'),
           ),
         ],
       ),
