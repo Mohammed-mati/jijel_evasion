@@ -1,3 +1,8 @@
+import 'weather_page.dart';
+import 'map_page.dart';
+import '../l10n/app_translations.dart';
+import '../widgets/language_switcher.dart';
+
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
@@ -8,6 +13,7 @@ import '../services/escapade_service.dart';
 import '../services/profile_service.dart';
 
 import '../widgets/custom_bottom_nav.dart';
+import '../widgets/theme_switcher.dart';
 
 import 'beaches_page.dart';
 import 'beach_details_page.dart';
@@ -23,6 +29,21 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
+  Color get titleColor => Theme.of(context).colorScheme.onSurface;
+  Color get mutedColor => Theme.of(context).colorScheme.onSurfaceVariant;
+  Color get surfaceColor => Theme.of(context).colorScheme.surface;
+
+  String local(String fr, String ar, String en) {
+    switch (Localizations.localeOf(context).languageCode) {
+      case 'ar':
+        return ar;
+      case 'en':
+        return en;
+      default:
+        return fr;
+    }
+  }
+
   int selectedIndex = 0;
 
   bool menuReduit = false;
@@ -34,11 +55,11 @@ class _HomePageState extends State<HomePage> {
   bool chargement = true;
   bool erreurDonnees = false;
 
-  final List<String> titres = [
-    'Tableau de bord',
-    'Explorer les plages',
-    'Mes favoris',
-    'Mes escapades',
+  List<String> get titres => [
+    context.tr('dashboard'),
+    context.tr('explore'),
+    context.tr('favorites'),
+    context.tr('escapades'),
   ];
 
   final List<IconData> icones = [
@@ -124,7 +145,7 @@ class _HomePageState extends State<HomePage> {
     ];
 
     return Scaffold(
-      backgroundColor: AppTheme.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
 
       body: SafeArea(
         child: Row(
@@ -176,9 +197,7 @@ class _HomePageState extends State<HomePage> {
   // ========================================
 
   Widget construireSidebar() {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 250),
-
+    return Container(
       width: menuReduit ? 88 : 250,
 
       decoration: const BoxDecoration(
@@ -199,7 +218,9 @@ class _HomePageState extends State<HomePage> {
             alignment: Alignment.center,
 
             child: IconButton(
-              tooltip: menuReduit ? 'Agrandir le menu' : 'Réduire le menu',
+              tooltip: menuReduit
+                  ? local('Agrandir le menu', 'توسيع القائمة', 'Expand menu')
+                  : local('Réduire le menu', 'طي القائمة', 'Collapse menu'),
 
               onPressed: () {
                 setState(() {
@@ -260,8 +281,12 @@ class _HomePageState extends State<HomePage> {
 
                     const SizedBox(height: 8),
 
-                    const Text(
-                      'TRAVEL & DISCOVERY',
+                    Text(
+                      local(
+                        'TRAVEL & DISCOVERY',
+                        'السفر والاكتشاف',
+                        'TRAVEL & DISCOVERY',
+                      ),
 
                       style: TextStyle(
                         color: AppTheme.gold,
@@ -274,14 +299,14 @@ class _HomePageState extends State<HomePage> {
                   const SizedBox(height: 35),
 
                   if (!menuReduit)
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.symmetric(horizontal: 24),
 
                       child: Align(
-                        alignment: Alignment.centerLeft,
+                        alignment: AlignmentDirectional.centerStart,
 
                         child: Text(
-                          'MENU PRINCIPAL',
+                          context.tr('main_menu'),
 
                           style: TextStyle(
                             color: Colors.white38,
@@ -306,8 +331,51 @@ class _HomePageState extends State<HomePage> {
                     child: Divider(color: Colors.white12),
                   ),
 
+                  ListTile(
+                    leading: const Icon(
+                      Icons.map_rounded,
+                      color: AppTheme.turquoise,
+                    ),
+                    title: menuReduit
+                        ? null
+                        : const Text(
+                            'Carte touristique',
+                            style: TextStyle(color: Colors.white70),
+                          ),
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const MapPage()),
+                      );
+                    },
+                  ),
                   Tooltip(
-                    message: 'Mon profil',
+                    message: 'Meteo de Jijel',
+                    child: ListTile(
+                      leading: const Icon(
+                        Icons.wb_sunny_rounded,
+                        color: AppTheme.gold,
+                      ),
+                      title: menuReduit
+                          ? null
+                          : const Text(
+                              'Météo de Jijel',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(color: Colors.white70),
+                            ),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const WeatherPage(),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  Tooltip(
+                    message: context.tr('profile'),
 
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -321,31 +389,41 @@ class _HomePageState extends State<HomePage> {
                           onTap: ouvrirProfil,
 
                           child: Padding(
-                            padding: const EdgeInsets.all(15),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 15,
+                            ),
+                            child: LayoutBuilder(
+                              builder: (context, constraints) {
+                                final afficherTexte =
+                                    !menuReduit && constraints.maxWidth >= 120;
 
-                            child: Row(
-                              mainAxisAlignment: menuReduit
-                                  ? MainAxisAlignment.center
-                                  : MainAxisAlignment.start,
-
-                              children: [
-                                const Icon(
-                                  Icons.person_outline_rounded,
-                                  color: Colors.white70,
-                                ),
-
-                                if (!menuReduit) ...[
-                                  const SizedBox(width: 12),
-
-                                  const Expanded(
-                                    child: Text(
-                                      'Mon profil',
-
-                                      style: TextStyle(color: Colors.white70),
+                                return Row(
+                                  mainAxisAlignment: afficherTexte
+                                      ? MainAxisAlignment.start
+                                      : MainAxisAlignment.center,
+                                  children: [
+                                    const Icon(
+                                      Icons.person_outline_rounded,
+                                      color: Colors.white70,
+                                      size: 22,
                                     ),
-                                  ),
-                                ],
-                              ],
+                                    if (afficherTexte) ...[
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Text(
+                                          context.tr('profile'),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            color: Colors.white70,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                );
+                              },
                             ),
                           ),
                         ),
@@ -364,7 +442,7 @@ class _HomePageState extends State<HomePage> {
                         borderRadius: BorderRadius.circular(22),
                       ),
 
-                      child: const Column(
+                      child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
 
                         children: [
@@ -377,7 +455,11 @@ class _HomePageState extends State<HomePage> {
                           SizedBox(height: 12),
 
                           Text(
-                            'Évadez-vous !',
+                            local(
+                              'Évadez-vous !',
+                              'انطلق في رحلة!',
+                              'Get away!',
+                            ),
 
                             style: TextStyle(
                               color: Colors.white,
@@ -389,7 +471,11 @@ class _HomePageState extends State<HomePage> {
                           SizedBox(height: 8),
 
                           Text(
-                            'Découvrez les trésors du littoral algérien.',
+                            local(
+                              'Découvrez les trésors du littoral algérien.',
+                              'اكتشف كنوز الساحل الجزائري.',
+                              'Discover the treasures of the Algerian coast.',
+                            ),
 
                             style: TextStyle(
                               color: Colors.white54,
@@ -508,15 +594,19 @@ class _HomePageState extends State<HomePage> {
         vertical: 14,
       ),
 
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: surfaceColor,
 
-        border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0))),
+        border: Border(
+          bottom: BorderSide(
+            color: Theme.of(context).colorScheme.outlineVariant,
+          ),
+        ),
       ),
 
       child: Row(
         children: [
-          if (!desktop) ...[
+          if (!desktop && MediaQuery.sizeOf(context).width >= 420) ...[
             const CircleAvatar(
               backgroundColor: AppTheme.primary,
 
@@ -535,7 +625,7 @@ class _HomePageState extends State<HomePage> {
                   desktop ? titres[selectedIndex] : 'Jijel Évasion',
 
                   style: TextStyle(
-                    color: AppTheme.primary,
+                    color: titleColor,
                     fontSize: desktop ? 23 : 18,
                     fontWeight: FontWeight.bold,
                   ),
@@ -543,38 +633,46 @@ class _HomePageState extends State<HomePage> {
 
                 const SizedBox(height: 4),
 
-                const Text(
-                  'Votre aventure méditerranéenne',
+                Text(
+                  local(
+                    'Votre aventure méditerranéenne',
+                    'مغامرتك المتوسطية',
+                    'Your Mediterranean adventure',
+                  ),
 
-                  style: TextStyle(color: AppTheme.textSecondary, fontSize: 11),
+                  style: TextStyle(color: mutedColor, fontSize: 11),
                 ),
               ],
             ),
           ),
 
-          IconButton(
-            tooltip: 'Actualiser les données',
-            onPressed: chargerDonnees,
+          const LanguageSwitcher(),
+          const SizedBox(width: 8),
+          const ThemeSwitcher(),
+          const SizedBox(width: 8),
+          if (desktop)
+            IconButton(
+              tooltip: context.tr('refresh'),
+              onPressed: chargerDonnees,
 
-            icon: const Icon(Icons.refresh_rounded, color: AppTheme.secondary),
-          ),
+              icon: const Icon(
+                Icons.refresh_rounded,
+                color: AppTheme.secondary,
+              ),
+            ),
 
-          if (desktop) ...[
+          if (desktop && MediaQuery.sizeOf(context).width >= 1250) ...[
             const Icon(Icons.location_on_outlined, color: AppTheme.secondary),
 
             const SizedBox(width: 5),
 
-            const Text(
-              'Jijel, Algérie',
-
-              style: TextStyle(color: AppTheme.textSecondary),
-            ),
+            Text(context.tr('location'), style: TextStyle(color: mutedColor)),
 
             const SizedBox(width: 20),
           ],
 
           IconButton(
-            tooltip: 'Mon profil',
+            tooltip: context.tr('profile'),
             onPressed: ouvrirProfil,
 
             icon: CircleAvatar(
@@ -615,11 +713,11 @@ class _HomePageState extends State<HomePage> {
             children: [
               Text(
                 prenom.trim().isEmpty
-                    ? 'Bienvenue à Jijel !'
-                    : 'Bonjour $prenom ! 👋',
+                    ? context.tr('welcome')
+                    : "${context.tr('hello')} $prenom ! 👋",
 
-                style: const TextStyle(
-                  color: AppTheme.primary,
+                style: TextStyle(
+                  color: titleColor,
                   fontSize: 32,
                   fontWeight: FontWeight.w900,
                 ),
@@ -627,19 +725,22 @@ class _HomePageState extends State<HomePage> {
 
               const SizedBox(height: 8),
 
-              const Text(
-                'Votre prochaine aventure commence ici.',
+              Text(
+                context.tr('adventure'),
 
-                style: TextStyle(color: AppTheme.textSecondary, fontSize: 15),
+                style: TextStyle(color: mutedColor, fontSize: 15),
               ),
 
               if (erreurDonnees)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(top: 12),
 
                   child: Text(
-                    'Certaines données sont indisponibles. '
-                    'Utilisez le bouton Actualiser.',
+                    local(
+                      'Certaines données sont indisponibles. Utilisez le bouton Actualiser.',
+                      'بعض البيانات غير متاحة. استخدم زر التحديث.',
+                      'Some data is unavailable. Use the refresh button.',
+                    ),
 
                     style: TextStyle(color: AppTheme.danger),
                   ),
@@ -657,13 +758,13 @@ class _HomePageState extends State<HomePage> {
 
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Destinations à découvrir',
+                      context.tr('discover_destinations'),
 
                       style: TextStyle(
                         fontSize: 24,
-                        color: AppTheme.primary,
+                        color: titleColor,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -672,17 +773,21 @@ class _HomePageState extends State<HomePage> {
                   TextButton(
                     onPressed: () => changePage(1),
 
-                    child: const Text('Voir tout →'),
+                    child: Text(context.tr('see_all')),
                   ),
                 ],
               ),
 
               const SizedBox(height: 8),
 
-              const Text(
-                'Explorez les plus belles plages de Jijel.',
+              Text(
+                local(
+                  'Explorez les plus belles plages de Jijel.',
+                  'استكشف أجمل شواطئ جيجل.',
+                  'Explore the most beautiful beaches of Jijel.',
+                ),
 
-                style: TextStyle(color: AppTheme.textSecondary),
+                style: TextStyle(color: mutedColor),
               ),
 
               const SizedBox(height: 20),
@@ -695,14 +800,14 @@ class _HomePageState extends State<HomePage> {
 
               const SizedBox(height: 25),
 
-              const Center(
+              Center(
                 child: Text(
                   'JIJEL ÉVASION • PREMIUM EDITION',
 
                   textAlign: TextAlign.center,
 
                   style: TextStyle(
-                    color: AppTheme.textSecondary,
+                    color: mutedColor,
                     fontSize: 10,
                     letterSpacing: 2,
                   ),
@@ -758,8 +863,8 @@ class _HomePageState extends State<HomePage> {
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        begin: Alignment.centerLeft,
-                        end: Alignment.centerRight,
+                        begin: AlignmentDirectional.centerStart,
+                        end: AlignmentDirectional.centerEnd,
 
                         colors: [
                           Color(0xF20B1F3A),
@@ -790,8 +895,12 @@ class _HomePageState extends State<HomePage> {
                           borderRadius: BorderRadius.circular(20),
                         ),
 
-                        child: const Text(
-                          'DESTINATION MÉDITERRANÉE',
+                        child: Text(
+                          local(
+                            'DESTINATION MÉDITERRANÉE',
+                            'وجهة متوسطية',
+                            'MEDITERRANEAN DESTINATION',
+                          ),
 
                           style: TextStyle(
                             color: AppTheme.primary,
@@ -804,7 +913,7 @@ class _HomePageState extends State<HomePage> {
                       const SizedBox(height: 25),
 
                       Text(
-                        'Découvrez\nJijel autrement.',
+                        context.tr('discover'),
 
                         style: TextStyle(
                           color: Colors.white,
@@ -816,8 +925,8 @@ class _HomePageState extends State<HomePage> {
 
                       const SizedBox(height: 16),
 
-                      const Text(
-                        'Entre mer turquoise, montagnes et nature.',
+                      Text(
+                        context.tr('nature'),
 
                         style: TextStyle(color: Colors.white70, fontSize: 15),
                       ),
@@ -829,7 +938,7 @@ class _HomePageState extends State<HomePage> {
 
                         icon: const Icon(Icons.explore_rounded),
 
-                        label: const Text('Explorer maintenant'),
+                        label: Text(context.tr('explore_now')),
 
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppTheme.secondary,
@@ -880,7 +989,7 @@ class _HomePageState extends State<HomePage> {
 
                   child: carteStatistique(
                     '${beaches.length}',
-                    'Destinations',
+                    context.tr('destinations'),
                     Icons.beach_access_rounded,
                     AppTheme.secondary,
                     () => changePage(1),
@@ -892,7 +1001,7 @@ class _HomePageState extends State<HomePage> {
 
                   child: carteStatistique(
                     '${favorites.length}',
-                    'Mes favoris',
+                    context.tr('favorites'),
                     Icons.favorite_rounded,
                     AppTheme.danger,
                     () => changePage(2),
@@ -905,7 +1014,7 @@ class _HomePageState extends State<HomePage> {
                   child: carteStatistique(
                     chargement || erreurDonnees ? '—' : '$nombreEscapades',
 
-                    'Mes escapades',
+                    context.tr('escapades'),
                     Icons.calendar_month_rounded,
                     const Color(0xFF2563EB),
                     () => changePage(3),
@@ -916,8 +1025,8 @@ class _HomePageState extends State<HomePage> {
                   width: width,
 
                   child: carteStatistique(
-                    'Mon espace',
-                    'Mon profil',
+                    context.tr('my_space'),
+                    context.tr('profile'),
                     Icons.person_rounded,
                     const Color(0xFF9333EA),
                     ouvrirProfil,
@@ -945,7 +1054,7 @@ class _HomePageState extends State<HomePage> {
         padding: const EdgeInsets.all(18),
 
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: surfaceColor,
 
           borderRadius: BorderRadius.circular(24),
 
@@ -977,8 +1086,8 @@ class _HomePageState extends State<HomePage> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
 
-              style: const TextStyle(
-                color: AppTheme.primary,
+              style: TextStyle(
+                color: titleColor,
                 fontSize: 23,
                 fontWeight: FontWeight.w900,
               ),
@@ -986,14 +1095,7 @@ class _HomePageState extends State<HomePage> {
 
             const SizedBox(height: 5),
 
-            Text(
-              titre,
-
-              style: const TextStyle(
-                color: AppTheme.textSecondary,
-                fontSize: 13,
-              ),
-            ),
+            Text(titre, style: TextStyle(color: mutedColor, fontSize: 13)),
           ],
         ),
       ),
@@ -1036,7 +1138,7 @@ class _HomePageState extends State<HomePage> {
 
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(26),
           boxShadow: AppTheme.premiumShadow,
         ),
@@ -1105,8 +1207,16 @@ class _HomePageState extends State<HomePage> {
 
                           child: IconButton(
                             tooltip: actif
-                                ? 'Retirer des favoris'
-                                : 'Ajouter aux favoris',
+                                ? local(
+                                    'Retirer des favoris',
+                                    'إزالة من المفضلة',
+                                    'Remove from favorites',
+                                  )
+                                : local(
+                                    'Ajouter aux favoris',
+                                    'إضافة إلى المفضلة',
+                                    'Add to favorites',
+                                  ),
 
                             onPressed: () async {
                               try {
@@ -1117,9 +1227,13 @@ class _HomePageState extends State<HomePage> {
                                 }
 
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
+                                  SnackBar(
                                     content: Text(
-                                      'Impossible de modifier les favoris.',
+                                      local(
+                                        'Impossible de modifier les favoris.',
+                                        'تعذر تعديل المفضلة.',
+                                        'Unable to update favorites.',
+                                      ),
                                     ),
                                   ),
                                 );
@@ -1186,10 +1300,7 @@ class _HomePageState extends State<HomePage> {
                           child: Text(
                             beach.subtitle,
 
-                            style: const TextStyle(
-                              color: AppTheme.textSecondary,
-                              fontSize: 13,
-                            ),
+                            style: TextStyle(color: mutedColor, fontSize: 13),
                           ),
                         ),
                       ],
@@ -1203,8 +1314,8 @@ class _HomePageState extends State<HomePage> {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
 
-                      style: const TextStyle(
-                        color: AppTheme.textSecondary,
+                      style: TextStyle(
+                        color: mutedColor,
                         fontSize: 13,
                         height: 1.5,
                       ),
@@ -1220,7 +1331,7 @@ class _HomePageState extends State<HomePage> {
 
                         icon: const Icon(Icons.explore_outlined),
 
-                        label: const Text('Découvrir'),
+                        label: Text(context.tr('discover_now')),
                       ),
                     ),
                   ],
@@ -1256,7 +1367,7 @@ class _HomePageState extends State<HomePage> {
         runSpacing: 20,
 
         children: [
-          const Column(
+          Column(
             crossAxisAlignment: CrossAxisAlignment.start,
 
             children: [
@@ -1269,7 +1380,7 @@ class _HomePageState extends State<HomePage> {
               SizedBox(height: 15),
 
               Text(
-                'Prêt pour une escapade ?',
+                context.tr('ready_trip'),
 
                 style: TextStyle(
                   color: Colors.white,
@@ -1281,7 +1392,7 @@ class _HomePageState extends State<HomePage> {
               SizedBox(height: 8),
 
               Text(
-                'Organisez votre prochaine aventure.',
+                context.tr('organize_trip'),
 
                 style: TextStyle(color: Colors.white70),
               ),
@@ -1293,7 +1404,7 @@ class _HomePageState extends State<HomePage> {
 
             icon: const Icon(Icons.calendar_month_rounded),
 
-            label: const Text('Planifier mon voyage'),
+            label: Text(context.tr('plan_trip')),
 
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.gold,
