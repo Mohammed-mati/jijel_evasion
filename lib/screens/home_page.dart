@@ -1,3 +1,4 @@
+import 'tourist_sites_page.dart';
 import 'settings_page.dart';
 import 'weather_page.dart';
 import 'map_page.dart';
@@ -395,6 +396,31 @@ class _HomePageState extends State<HomePage> {
                           context,
                           MaterialPageRoute(
                             builder: (_) => const SettingsPage(),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  Tooltip(
+                    message: 'Sites touristiques',
+                    child: ListTile(
+                      leading: const Icon(
+                        Icons.landscape_rounded,
+                        color: AppTheme.gold,
+                      ),
+                      title: menuReduit
+                          ? null
+                          : const Text(
+                              'Sites touristiques',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(color: Colors.white70),
+                            ),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const TouristSitesPage(),
                           ),
                         );
                       },
