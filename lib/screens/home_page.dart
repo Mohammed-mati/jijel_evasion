@@ -1,3 +1,4 @@
+import 'gallery_page.dart';
 import 'tourist_sites_page.dart';
 import 'settings_page.dart';
 import 'weather_page.dart';
@@ -421,6 +422,31 @@ class _HomePageState extends State<HomePage> {
                           context,
                           MaterialPageRoute(
                             builder: (_) => const TouristSitesPage(),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  Tooltip(
+                    message: 'Galerie photos',
+                    child: ListTile(
+                      leading: const Icon(
+                        Icons.photo_library_rounded,
+                        color: AppTheme.gold,
+                      ),
+                      title: menuReduit
+                          ? null
+                          : const Text(
+                              'Galerie photos',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(color: Colors.white70),
+                            ),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const GalleryPage(),
                           ),
                         );
                       },
