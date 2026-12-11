@@ -1,3 +1,4 @@
+import 'google_maps_page.dart';
 import 'share_page.dart';
 import 'ratings_page.dart';
 import 'gallery_page.dart';
@@ -498,6 +499,31 @@ class _HomePageState extends State<HomePage> {
                         Navigator.push(
                           context,
                           MaterialPageRoute(builder: (_) => const SharePage()),
+                        );
+                      },
+                    ),
+                  ),
+                  Tooltip(
+                    message: 'Google Maps & GPS',
+                    child: ListTile(
+                      leading: const Icon(
+                        Icons.navigation_rounded,
+                        color: AppTheme.gold,
+                      ),
+                      title: menuReduit
+                          ? null
+                          : const Text(
+                              'Google Maps & GPS',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(color: Colors.white70),
+                            ),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const GoogleMapsPage(),
+                          ),
                         );
                       },
                     ),
