@@ -1,3 +1,4 @@
+import 'ratings_page.dart';
 import 'gallery_page.dart';
 import 'tourist_sites_page.dart';
 import 'settings_page.dart';
@@ -447,6 +448,31 @@ class _HomePageState extends State<HomePage> {
                           context,
                           MaterialPageRoute(
                             builder: (_) => const GalleryPage(),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  Tooltip(
+                    message: 'Mes évaluations',
+                    child: ListTile(
+                      leading: const Icon(
+                        Icons.star_rounded,
+                        color: AppTheme.gold,
+                      ),
+                      title: menuReduit
+                          ? null
+                          : const Text(
+                              'Mes évaluations',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(color: Colors.white70),
+                            ),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const RatingsPage(),
                           ),
                         );
                       },
