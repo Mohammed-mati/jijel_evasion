@@ -1,3 +1,4 @@
+import 'settings_page.dart';
 import 'weather_page.dart';
 import 'map_page.dart';
 import '../l10n/app_translations.dart';
@@ -369,6 +370,31 @@ class _HomePageState extends State<HomePage> {
                           context,
                           MaterialPageRoute(
                             builder: (_) => const WeatherPage(),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  Tooltip(
+                    message: 'Paramètres',
+                    child: ListTile(
+                      leading: const Icon(
+                        Icons.settings_rounded,
+                        color: AppTheme.turquoise,
+                      ),
+                      title: menuReduit
+                          ? null
+                          : Text(
+                              context.tr('settings'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white70),
+                            ),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const SettingsPage(),
                           ),
                         );
                       },
